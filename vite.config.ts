@@ -1,5 +1,4 @@
-/// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { configDefaults, defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -23,8 +22,8 @@ export default defineConfig({
         start_url: '/',
         display: 'standalone',
         lang: 'es',
-        background_color: '#0A0E17',
-        theme_color: '#6366F1',
+        background_color: '#0d0a08',
+        theme_color: '#c9956a',
         icons: [
           { src: '/icon-192x192.png?v=2', sizes: '192x192', type: 'image/png' },
           { src: '/icon-512x512.png?v=2', sizes: '512x512', type: 'image/png' },
@@ -69,5 +68,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
+    // E2E specs run under Playwright, not Vitest.
+    exclude: [...configDefaults.exclude, '**/e2e/**'],
   },
 })
