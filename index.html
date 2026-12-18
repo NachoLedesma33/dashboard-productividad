@@ -8,6 +8,9 @@
     <meta name="theme-color" content="#0d0a08" />
     <title>En Ritmo</title>
     <meta name="description" content="Panel personal de productividad con gestión de tareas, hábitos y análisis de rendimiento. 100% offline-first." />
+    <meta property="og:title" content="En Ritmo · Dashboard de Productividad" />
+    <meta property="og:description" content="Panel personal de productividad con gestión de tareas, hábitos y análisis de rendimiento." />
+    <meta property="og:type" content="website" />
     <script>
       (function () {
         try {
@@ -81,8 +84,10 @@
       };
       var style = localStorage.getItem('ritmo:style') || 'clay';
       style = allowed.indexOf(style) >= 0 ? style : 'clay';
-      document.querySelector('meta[property=og:title]').setAttribute('content', titles[style]);
-      document.querySelector('meta[property=og:description]').setAttribute('content', descs[style]);
+      var ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', titles[style]);
+      var ogDesc = document.querySelector('meta[property="og:description"]');
+      if (ogDesc) ogDesc.setAttribute('content', descs[style]);
     </script>
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
