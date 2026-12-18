@@ -1,0 +1,59 @@
+/* Editorial Swiss — tokens semánticos light/dark */
+
+[data-style="editorial"] {
+  --ui-bg: #111210;
+  --ui-bg-alt: #151714;
+  --ui-surface: #181a17;
+  --ui-surface-2: #20231f;
+  --ui-border: #2c302b;
+  --ui-text: #f2f0e9;
+  --ui-text-2: #c9c5b8;
+  --ui-text-muted: #8f8f84;
+  --ui-accent: #8fbfa8;
+  --ui-accent-hover: #a8cfbb;
+  --ui-accent-2: #c7a582;
+  --ui-accent-soft: rgb(143 191 168 / 0.14);
+  --ui-priority-high: #c97f7f;
+  --ui-priority-medium: #c7a582;
+  --ui-priority-low: #8fbfa8;
+  --ui-success: #8fbfa8;
+  --ui-warning: #c7a582;
+  --ui-danger: #c97f7f;
+  --ui-info: #9db4c8;
+  --ui-on-accent: #111210;
+  --ui-font-display: "Newsreader", Georgia, serif;
+  --ui-radius: 0.25rem;
+  --ui-radius-card: 0.375rem;
+  --ui-radius-lg: 0.5rem;
+  --ui-card-border: 1px solid var(--ui-border);
+  --ui-card-shadow: none;
+  --ui-card-shadow-hover: none;
+  --ui-button-shadow: none;
+  --ui-button-shadow-hover: none;
+  --ui-motion: ease-out;
+  --ui-duration: 0.12s;
+  --ui-duration-card: 0.12s;
+}
+
+[data-style="editorial"][data-theme="light"] {
+  --ui-bg: #faf8f3;
+  --ui-bg-alt: #ffffff;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f4f1ea;
+  --ui-border: #e3ded4;
+  --ui-text: #1a1a1a;
+  --ui-text-2: #4f4f4a;
+  --ui-text-muted: #7a7a72;
+  --ui-accent: #2f5d50;
+  --ui-accent-hover: #244a3f;
+  --ui-accent-2: #a67c52;
+  --ui-accent-soft: rgb(47 93 80 / 0.12);
+  --ui-priority-high: #9b4f4f;
+  --ui-priority-medium: #a67c52;
+  --ui-priority-low: #2f5d50;
+  --ui-success: #3f7d58;
+  --ui-warning: #8a6a2f;
+  --ui-danger: #9b4f4f;
+  --ui-info: #3f6d8a;
+  --ui-on-accent: #ffffff;
+}

@@ -1,20 +1,42 @@
 import { test, expect, type Page } from '@playwright/test';
 
+interface ShownNotification {
+  title: string;
+  options?: NotificationOptions;
+}
+
+interface StoredTask {
+  title: string;
+  reminderAt?: unknown;
+  reminderMessage?: string;
+}
+
+interface MockWindow extends Window {
+  __notificationsShown: () => ShownNotification[];
+}
+
 // Mock Notification API so tests exercise the real toggle/scheduler UI paths
 // without OS permission dialogs.
 async function mockNotifications(page: Page, permission: NotificationPermission = 'granted') {
   await page.addInitScript((perm) => {
-    (window as any).Notification = class {
+    const MockNotification = class {
       static permission = perm;
-      static __shown: any[] = [];
-      constructor(title: string, options?: any) {
-        (window as any).Notification.__shown.push({ title, options });
+      static __shown: ShownNotification[] = [];
+      constructor(title: string, options?: NotificationOptions) {
+        MockNotification.__shown.push({ title, options });
       }
       static requestPermission() {
-        return Promise.resolve(perm as NotificationPermission);
+        return Promise.resolve(perm);
       }
     };
-    (window as any).__notificationsShown = () => (window as any).Notification.__shown;
+
+    Object.defineProperty(window, 'Notification', {
+      configurable: true,
+      writable: true,
+      value: MockNotification,
+    });
+
+    (window as unknown as MockWindow).__notificationsShown = () => MockNotification.__shown;
   }, permission);
 }
 
@@ -88,12 +110,18 @@ test('daily habit time input updates settings', async ({ page }) => {
 
 test('denied permission shows blocked state without enabling', async ({ page }) => {
   await page.addInitScript(() => {
-    (window as any).Notification = class {
+    const DeniedNotification = class {
       static permission: NotificationPermission = 'denied';
       static requestPermission() {
-        return Promise.resolve('denied' as NotificationPermission);
+        return Promise.resolve('denied' as const);
       }
     };
+
+    Object.defineProperty(window, 'Notification', {
+      configurable: true,
+      writable: true,
+      value: DeniedNotification,
+    });
   });
   await page.goto('/');
   await page.getByText('En Ritmo', { exact: true }).first().waitFor({ state: 'visible' });
@@ -147,17 +175,18 @@ test('editing a task to add a reminder persists it', async ({ page }) => {
 
   const storedTask = await page.evaluate(async () => {
     const req = indexedDB.open('productivity-db');
-    const db = await new Promise<any>((res, rej) => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
       req.onsuccess = () => res(req.result);
       req.onerror = () => rej(req.error);
     });
     const tx = db.transaction('tasks', 'readonly');
     const store = tx.objectStore('tasks');
-    const all = await new Promise<any>((res) => {
+    const all = await new Promise<StoredTask[]>((res, rej) => {
       const r = store.getAll();
-      r.onsuccess = () => res(r.result);
+      r.onsuccess = () => res(r.result as StoredTask[]);
+      r.onerror = () => rej(r.error);
     });
-    return all.find((t: any) => t.title === 'Tarea sin recordatorio');
+    return all.find((t) => t.title === 'Tarea sin recordatorio');
   });
   expect(storedTask.reminderAt).toBeTruthy();
   expect(storedTask.reminderMessage).toBe('Preparar la agenda');

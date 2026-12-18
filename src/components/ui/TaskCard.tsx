@@ -16,19 +16,19 @@ const priorityConfig: Record<
   high: {
     dot: "bg-priority-high",
     clayBg: "clay-high",
-    text: "text-[#d49a8a]",
+    text: "text-[var(--ui-priority-high-text)]",
     label: "Alta",
   },
   medium: {
     dot: "bg-priority-medium",
     clayBg: "clay-medium",
-    text: "text-[#d4b080]",
+    text: "text-[var(--ui-priority-medium-text)]",
     label: "Media",
   },
   low: {
     dot: "bg-priority-low",
     clayBg: "clay-low",
-    text: "text-[#8ab88a]",
+    text: "text-[var(--ui-priority-low-text)]",
     label: "Baja",
   },
 };
@@ -63,7 +63,7 @@ export const TaskCard = memo(function TaskCard({ task, onToggle, onDelete, onEdi
   return (
     <div className={`group relative flex items-center gap-3 px-4 py-3 rounded-xl ${cfg.clayBg} hover:-translate-y-0.5 transition-all duration-200 cursor-grab active:cursor-grabbing`}
       style={{
-        boxShadow: '0 1px 2px var(--clay-inset-top) inset, 0 -1px 2px var(--clay-inset-bottom) inset, var(--clay-shadow-ambient)',
+        boxShadow: 'var(--ui-card-shadow)',
       }}
     >
 
@@ -79,7 +79,7 @@ export const TaskCard = memo(function TaskCard({ task, onToggle, onDelete, onEdi
       >
         {task.completed && (
           <svg
-            className="w-3 h-3 text-white"
+            className="w-3 h-3 text-[var(--ui-on-accent)]"
             fill="none"
             viewBox="0 0 12 12"
             stroke="currentColor"
@@ -123,7 +123,7 @@ export const TaskCard = memo(function TaskCard({ task, onToggle, onDelete, onEdi
           data-no-dnd
           className={`px-2 py-0.5 text-xs font-semibold rounded-md transition-all duration-200 ${cfg.clayBg} ${cfg.text}`}
           style={{
-            boxShadow: '0 1px 1px var(--clay-inset-top) inset, 0 -1px 1px var(--clay-inset-bottom) inset',
+            boxShadow: 'var(--ui-shadow)',
           }}
         >
           {cfg.label}

@@ -27,10 +27,10 @@ function ScoreBar({ score }: { score: number }) {
   const pct = Math.min(Math.round((score / 1.5) * 100), 100);
   return (
     <div className="flex items-center gap-2">
-      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--clay-progress-track)' }}>
+      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--ui-progress-track)' }}>
         <div
           className="h-full rounded-full transition-all duration-500"
-          style={{ background: 'var(--clay-progress-fill)', width: `${pct}%` }}
+          style={{ background: 'var(--ui-progress-fill)', width: `${pct}%` }}
         />
       </div>
       <span className="text-[11px] font-medium text-text-secondary w-6 text-right">{Math.round(score * 100)}</span>

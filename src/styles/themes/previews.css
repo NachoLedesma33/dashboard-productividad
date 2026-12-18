@@ -1,0 +1,13 @@
+/* Muestras fijas para el selector. No dependen del estilo activo. */
+
+[data-preview="clay"] { --preview-bg: #0d0a08; --preview-surface: #2a221c; --preview-accent: #c9956a; }
+[data-preview="brutal"] { --preview-bg: #121212; --preview-surface: #ffffff; --preview-accent: #ffd93d; }
+[data-preview="editorial"] { --preview-bg: #111210; --preview-surface: #181a17; --preview-accent: #8fbfa8; }
+[data-preview="glass"] { --preview-bg: #0b1020; --preview-surface: #141c32; --preview-accent: #818cf8; }
+[data-preview="terminal"] { --preview-bg: #07100b; --preview-surface: #0d1a12; --preview-accent: #6ee787; }
+[data-preview="lofi"] { --preview-bg: #181512; --preview-surface: #2a241e; --preview-accent: #d08a67; }
+[data-preview="nordic"] { --preview-bg: #111614; --preview-surface: #19211d; --preview-accent: #8fb39a; }
+[data-preview="blueprint"] { --preview-bg: #091521; --preview-surface: #0f2030; --preview-accent: #4cc2ff; }
+[data-preview="pop"] { --preview-bg: #1b1020; --preview-surface: #291637; --preview-accent: #fb7185; }
+[data-preview="noir"] { --preview-bg: #0c0c0c; --preview-surface: #141414; --preview-accent: #d4af77; }
+[data-preview="synth"] { --preview-bg: #090518; --preview-surface: #130a2e; --preview-accent: #f472b6; }

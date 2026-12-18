@@ -1,0 +1,60 @@
+/* Blueprint — tokens semánticos light/dark */
+
+[data-style="blueprint"] {
+  --ui-bg: #091521;
+  --ui-bg-alt: #0d1b2a;
+  --ui-surface: #0f2030;
+  --ui-surface-2: #15293b;
+  --ui-border: #1e3a52;
+  --ui-text: #d8ecff;
+  --ui-text-2: #a9c9e6;
+  --ui-text-muted: #7fa8c8;
+  --ui-accent: #4cc2ff;
+  --ui-accent-hover: #7ad4ff;
+  --ui-accent-2: #ffb454;
+  --ui-accent-soft: rgb(76 194 255 / 0.14);
+  --ui-priority-high: #ff6b6b;
+  --ui-priority-medium: #ffb454;
+  --ui-priority-low: #6ee787;
+  --ui-success: #6ee787;
+  --ui-warning: #ffb454;
+  --ui-danger: #ff6b6b;
+  --ui-info: #4cc2ff;
+  --ui-on-accent: #091521;
+  --ui-font-display: "IBM Plex Mono", ui-monospace, monospace;
+  --ui-radius: 0.25rem;
+  --ui-radius-card: 0.375rem;
+  --ui-radius-lg: 0.5rem;
+  --ui-card-border: 1px solid var(--ui-border);
+  --ui-card-shadow: none;
+  --ui-card-shadow-hover: none;
+  --ui-button-shadow: none;
+  --ui-button-shadow-hover: none;
+  --ui-bg-image: linear-gradient(color-mix(in srgb, var(--ui-border) 35%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ui-border) 35%, transparent) 1px, transparent 1px);
+  --ui-motion: linear;
+  --ui-duration: 0.12s;
+  --ui-duration-card: 0.12s;
+}
+
+[data-style="blueprint"][data-theme="light"] {
+  --ui-bg: #f4f7fa;
+  --ui-bg-alt: #eaf1f7;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f0f5fa;
+  --ui-border: #b9c7d6;
+  --ui-text: #17324d;
+  --ui-text-2: #3f5d7a;
+  --ui-text-muted: #6f8ba4;
+  --ui-accent: #0b6e99;
+  --ui-accent-hover: #085577;
+  --ui-accent-2: #c2620a;
+  --ui-accent-soft: rgb(11 110 153 / 0.12);
+  --ui-priority-high: #c24141;
+  --ui-priority-medium: #c2620a;
+  --ui-priority-low: #2e7d32;
+  --ui-success: #2e7d32;
+  --ui-warning: #c2620a;
+  --ui-danger: #c24141;
+  --ui-info: #0369a1;
+  --ui-on-accent: #ffffff;
+}

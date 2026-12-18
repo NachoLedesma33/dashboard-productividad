@@ -38,16 +38,19 @@ function Toggle({
   checked,
   onChange,
   disabled,
+  label,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   disabled?: boolean;
+  label: string;
 }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
+      aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 ${
@@ -104,7 +107,12 @@ function ItemRow({
   return (
     <div className="rounded-lg bg-surface-elevated p-2 space-y-1.5">
       <div className="flex items-center gap-2">
-        <Toggle checked={checked} onChange={onToggle} disabled={!hasWhen} />
+        <Toggle
+          checked={checked}
+          onChange={onToggle}
+          disabled={!hasWhen}
+          label={`${title}: ${checked ? 'desactivar' : 'activar'} recordatorio`}
+        />
         <span className="flex-1 text-xs text-text-primary font-medium truncate">{title}</span>
       </div>
       {checked && (
@@ -113,6 +121,7 @@ function ItemRow({
             type={kind}
             value={whenValue}
             onChange={(e) => onWhen(e.target.value)}
+            aria-label={`Fecha y hora de ${title}`}
             className="block w-full px-2 py-1 text-xs rounded-lg bg-background border border-border text-text-primary focus:outline-none focus:ring-2 focus:ring-accent"
           />
           <Input
@@ -184,7 +193,11 @@ export function NotificationSettingsPanel({
           </div>
         </div>
         {permission === 'granted' ? (
-          <Toggle checked={settings.enabled} onChange={(v) => (v ? handleEnable() : onUpdate({ enabled: false }))} />
+          <Toggle
+            checked={settings.enabled}
+            onChange={(v) => (v ? handleEnable() : onUpdate({ enabled: false }))}
+            label="Activar o desactivar notificaciones"
+          />
         ) : (
           <Button
             onClick={handleEnable}
@@ -211,6 +224,7 @@ export function NotificationSettingsPanel({
               <Toggle
                 checked={settings.taskReminders}
                 onChange={(v) => onUpdate({ taskReminders: v })}
+                label="Activar o desactivar recordatorios de tareas"
               />
             </div>
             {settings.taskReminders && (
@@ -222,6 +236,7 @@ export function NotificationSettingsPanel({
                       key={opt.value}
                       type="button"
                       onClick={() => onUpdate({ advanceMinutes: opt.value })}
+                      aria-pressed={settings.advanceMinutes === opt.value}
                       className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 ${
                         settings.advanceMinutes === opt.value
                           ? 'bg-accent text-white'
@@ -248,6 +263,7 @@ export function NotificationSettingsPanel({
               <Toggle
                 checked={settings.dailyHabitReminder}
                 onChange={(v) => onUpdate({ dailyHabitReminder: v })}
+                label="Activar o desactivar recordatorio diario de hábitos"
               />
             </div>
             {settings.dailyHabitReminder && (
@@ -257,6 +273,7 @@ export function NotificationSettingsPanel({
                   type="time"
                   value={settings.dailyHabitTime}
                   onChange={(e) => onUpdate({ dailyHabitTime: e.target.value })}
+                  aria-label="Hora del recordatorio diario de hábitos"
                   className="mt-1 block w-full max-w-[160px] px-3 py-2 text-sm rounded-xl bg-surface-elevated border border-border text-text-primary focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
@@ -388,7 +405,11 @@ export function NotificationSettingsPanel({
               )}
               <span className="text-sm font-medium text-text-primary">Sonido</span>
             </div>
-            <Toggle checked={settings.sound} onChange={(v) => onUpdate({ sound: v })} />
+            <Toggle
+              checked={settings.sound}
+              onChange={(v) => onUpdate({ sound: v })}
+              label="Activar o desactivar sonido"
+            />
           </div>
         </>
       )}
@@ -404,12 +425,13 @@ export function NotificationSettingsDialog(props: NotificationSettingsProps) {
         <button
           className="relative w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-200"
           style={{
-            background: 'var(--clay-btn-bg)',
-            color: 'var(--clay-btn-text)',
-            boxShadow: '0 1px 2px var(--clay-inset-top) inset, 0 -1px 2px var(--clay-inset-bottom) inset, var(--clay-shadow-ambient)',
+            background: 'var(--ui-button)',
+            color: 'var(--ui-button-text)',
+            boxShadow: 'var(--ui-button-shadow)',
             clipPath: 'polygon(4% 0%, 96% 0%, 100% 18%, 100% 82%, 96% 100%, 4% 100%, 0% 82%, 0% 18%)',
           }}
           aria-label="Configurar notificaciones"
+          title="Configurar notificaciones"
         >
           <Bell className="w-4 h-4" aria-hidden="true" />
           {settings.enabled && (

@@ -1,0 +1,103 @@
+/* Capa semántica. Los valores de color viven en src/styles/themes/<id>.css. */
+
+:root {
+  --ui-font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ui-font-display: "Space Grotesk", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --ui-radius: 1rem;
+  --ui-radius-card: 1.25rem;
+  --ui-radius-lg: 1.5rem;
+  --ui-duration: 0.2s;
+  --ui-duration-card: 0.3s;
+  --ui-motion: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --ui-card-border: none;
+  --ui-backdrop: none;
+  --ui-bg-image: none;
+  --ui-shadow-color: rgb(0 0 0 / 0.3);
+  --ui-inset-top: transparent;
+  --ui-inset-bottom: transparent;
+  --ui-text-engraved-light: transparent;
+  --ui-text-engraved-dark: transparent;
+  --ui-icon-light: transparent;
+  --ui-icon-dark: transparent;
+  --ui-on-accent: #fff;
+
+  /* Derivados genéricos. Cada estilo puede sobreescribirlos. */
+  --ui-button: var(--ui-surface-2);
+  --ui-button-text: var(--ui-text);
+  --ui-priority-high-bg: color-mix(in srgb, var(--ui-danger) 20%, var(--ui-surface-2));
+  --ui-priority-medium-bg: color-mix(in srgb, var(--ui-warning) 22%, var(--ui-surface-2));
+  --ui-priority-low-bg: color-mix(in srgb, var(--ui-success) 20%, var(--ui-surface-2));
+  --ui-priority-high-text: var(--ui-danger);
+  --ui-priority-medium-text: var(--ui-warning);
+  --ui-priority-low-text: var(--ui-success);
+  --ui-toast: var(--ui-surface-2);
+  --ui-progress-track: var(--ui-border);
+  --ui-progress-fill: var(--ui-accent);
+  --ui-skeleton-from: var(--ui-surface-2);
+  --ui-skeleton-to: var(--ui-border);
+  --ui-heat-0: var(--ui-surface-2);
+  --ui-heat-1: color-mix(in srgb, var(--ui-success) 20%, var(--ui-surface-2));
+  --ui-heat-2: color-mix(in srgb, var(--ui-success) 40%, var(--ui-surface-2));
+  --ui-heat-3: color-mix(in srgb, var(--ui-success) 60%, var(--ui-surface-2));
+  --ui-heat-4: color-mix(in srgb, var(--ui-success) 80%, var(--ui-surface-2));
+  --ui-shadow: 0 2px 8px color-mix(in srgb, var(--ui-text) 12%, transparent);
+  --ui-shadow-elevated: 0 8px 24px color-mix(in srgb, var(--ui-text) 18%, transparent);
+  --ui-shadow-glow: 0 0 0 transparent;
+  --ui-shadow-pressed: var(--ui-shadow);
+  --ui-card-shadow: var(--ui-shadow);
+  --ui-card-shadow-hover: var(--ui-shadow-elevated), var(--ui-shadow-glow);
+  --ui-button-shadow: var(--ui-shadow);
+  --ui-button-shadow-hover: var(--ui-shadow-elevated), var(--ui-shadow-glow);
+
+  /* Alias temporales: el código actual sigue usando --clay-* sin romperse. */
+  --clay-bg-base: var(--ui-bg);
+  --clay-bg-base-alt: var(--ui-bg-alt);
+  --clay-surface: var(--ui-surface);
+  --clay-surface-elevated: var(--ui-surface-2);
+  --clay-border: var(--ui-border);
+  --clay-text-primary: var(--ui-text);
+  --clay-text-secondary: var(--ui-text-2);
+  --clay-text-muted: var(--ui-text-muted);
+  --clay-accent: var(--ui-accent);
+  --clay-accent-hover: var(--ui-accent-hover);
+  --clay-accent-soft: var(--ui-accent-soft);
+  --clay-priority-high: var(--ui-priority-high);
+  --clay-priority-medium: var(--ui-priority-medium);
+  --clay-priority-low: var(--ui-priority-low);
+  --clay-success: var(--ui-success);
+  --clay-warning: var(--ui-warning);
+  --clay-error: var(--ui-danger);
+  --clay-info: var(--ui-info);
+  --clay-btn-bg: var(--ui-button);
+  --clay-btn-text: var(--ui-button-text);
+  --clay-high-bg: var(--ui-priority-high-bg);
+  --clay-medium-bg: var(--ui-priority-medium-bg);
+  --clay-low-bg: var(--ui-priority-low-bg);
+  --clay-high-text: var(--ui-priority-high-text);
+  --clay-medium-text: var(--ui-priority-medium-text);
+  --clay-low-text: var(--ui-priority-low-text);
+  --clay-toast-bg: var(--ui-toast);
+  --clay-progress-track: var(--ui-progress-track);
+  --clay-progress-fill: var(--ui-progress-fill);
+  --clay-skeleton-from: var(--ui-skeleton-from);
+  --clay-skeleton-to: var(--ui-skeleton-to);
+  --clay-habit-item-bg: var(--ui-surface-2);
+  --clay-ring-offset: var(--ui-bg);
+  --clay-heat-0: var(--ui-heat-0);
+  --clay-heat-1: var(--ui-heat-1);
+  --clay-heat-2: var(--ui-heat-2);
+  --clay-heat-3: var(--ui-heat-3);
+  --clay-heat-4: var(--ui-heat-4);
+  --clay-inset-top: var(--ui-inset-top);
+  --clay-inset-bottom: var(--ui-inset-bottom);
+  --clay-shadow-ambient: var(--ui-shadow);
+  --clay-shadow-elevated: var(--ui-shadow-elevated);
+  --clay-shadow-glow: var(--ui-shadow-glow);
+  --clay-shadow-pressed: var(--ui-shadow-pressed);
+  --clay-text-engraved-light: var(--ui-text-engraved-light);
+  --clay-text-engraved-dark: var(--ui-text-engraved-dark);
+  --clay-icon-light: var(--ui-icon-light);
+  --clay-icon-dark: var(--ui-icon-dark);
+}

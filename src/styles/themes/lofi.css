@@ -1,0 +1,62 @@
+/* Lo-fi analógico — tokens semánticos light/dark */
+
+[data-style="lofi"] {
+  --ui-bg: #181512;
+  --ui-bg-alt: #1d1915;
+  --ui-surface: #211d18;
+  --ui-surface-2: #2a241e;
+  --ui-border: #3a322a;
+  --ui-text: #efe4d5;
+  --ui-text-2: #cdbda9;
+  --ui-text-muted: #9c8b78;
+  --ui-accent: #d08a67;
+  --ui-accent-hover: #e0a07d;
+  --ui-accent-2: #8fb49e;
+  --ui-accent-soft: rgb(208 138 103 / 0.15);
+  --ui-priority-high: #d08a67;
+  --ui-priority-medium: #c9a227;
+  --ui-priority-low: #8fb49e;
+  --ui-success: #8fb49e;
+  --ui-warning: #c9a227;
+  --ui-danger: #c97070;
+  --ui-info: #9db4c8;
+  --ui-on-accent: #181512;
+  --ui-font-display: "Newsreader", Georgia, serif;
+  --ui-radius: 0.75rem;
+  --ui-radius-card: 0.875rem;
+  --ui-radius-lg: 1rem;
+  --ui-card-border: 1px solid var(--ui-border);
+  --ui-card-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+  --ui-card-shadow-hover: 0 8px 22px rgb(0 0 0 / 0.3);
+  --ui-button-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+  --ui-button-shadow-hover: 0 4px 12px rgb(0 0 0 / 0.25);
+  --ui-bg-image: radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--ui-accent) 6%, transparent), transparent 30%), radial-gradient(circle at 80% 70%, color-mix(in srgb, var(--ui-accent-2) 8%, transparent), transparent 35%);
+  --ui-motion: ease-out;
+  --ui-duration: 0.24s;
+  --ui-duration-card: 0.24s;
+}
+
+[data-style="lofi"][data-theme="light"] {
+  --ui-bg: #f6efe3;
+  --ui-bg-alt: #f0e7d8;
+  --ui-surface: #fff9ef;
+  --ui-surface-2: #f4ead9;
+  --ui-border: #ddcdb8;
+  --ui-text: #3a322b;
+  --ui-text-2: #61554a;
+  --ui-text-muted: #877a6b;
+  --ui-accent: #b86b4b;
+  --ui-accent-hover: #a35a3e;
+  --ui-accent-2: #6e8c7a;
+  --ui-accent-soft: rgb(184 107 75 / 0.13);
+  --ui-priority-high: #b86b4b;
+  --ui-priority-medium: #a67c00;
+  --ui-priority-low: #6e8c7a;
+  --ui-success: #6e8c7a;
+  --ui-warning: #a67c00;
+  --ui-danger: #a94f4f;
+  --ui-info: #4f7794;
+  --ui-on-accent: #ffffff;
+  --ui-card-shadow: 0 4px 14px rgb(58 50 43 / 0.1);
+  --ui-card-shadow-hover: 0 8px 22px rgb(58 50 43 / 0.14);
+}

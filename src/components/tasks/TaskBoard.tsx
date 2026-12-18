@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import {
   DndContext,
@@ -51,11 +51,13 @@ function SortableTaskCard({
   onToggle,
   onDelete,
   onEdit,
+  onKeyDown,
 }: {
   task: Task;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
   onEdit: (id: string) => void;
+  onKeyDown?: (e: React.KeyboardEvent) => void;
 }) {
   const {
     attributes,
@@ -108,7 +110,17 @@ function SortableTaskCard({
   };
 
   return (
-    <div ref={setNodeRef} style={style} data-sortable {...attributes} {...filteredListeners}>
+    <div
+      ref={setNodeRef}
+      style={style}
+      data-sortable
+      {...attributes}
+      {...filteredListeners}
+      onKeyDown={(e) => onKeyDown?.(e)}
+      tabIndex={0}
+      role="gridcell"
+      aria-label={`Tarea: ${task.title}, prioridad ${task.priority}`}
+    >
       <TaskCard task={task} onToggle={onToggle} onDelete={onDelete} onEdit={onEdit} />
     </div>
   );
@@ -167,7 +179,8 @@ function DayPicker({
           type="button"
           onClick={() => toggle(i)}
           aria-label={DAY_ABBR[i]}
-          className={`w-7 h-7 text-xs font-semibold rounded-full transition-colors ${
+          aria-pressed={selected.includes(i)}
+          className={`w-7 h-7 text-xs font-semibold rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             selected.includes(i)
               ? "bg-accent text-white"
               : "bg-surface-elevated text-text-secondary hover:bg-accent/20"
@@ -310,6 +323,8 @@ function AddTaskInput({
   );
 }
 
+const PRIORITY_ORDER: Priority[] = ["high", "medium", "low"];
+
 const priorityOptions: { value: Priority; label: string; color: string }[] = [
   { value: "high", label: "Alta", color: "bg-priority-high" },
   { value: "medium", label: "Media", color: "bg-priority-medium" },
@@ -445,6 +460,8 @@ function Column({
   onDelete,
   onEditTask,
   onAddTask,
+  onPriorityChange,
+  onReorder,
 }: {
   title: string;
   priority: Priority;
@@ -453,7 +470,35 @@ function Column({
   onDelete: (id: string) => void;
   onEditTask: (id: string) => void;
   onAddTask: (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string) => void;
+  onPriorityChange: (id: string, priority: Priority) => void;
+  onReorder: (tasks: Task[]) => void;
 }) {
+  const handleTaskKeyDown = useCallback(
+    (e: React.KeyboardEvent, taskId: string) => {
+      const task = tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      const idx = PRIORITY_ORDER.indexOf(task.priority);
+      if (e.key === "ArrowRight" && idx < PRIORITY_ORDER.length - 1) {
+        e.preventDefault();
+        onPriorityChange(taskId, PRIORITY_ORDER[idx + 1]);
+      } else if (e.key === "ArrowLeft" && idx > 0) {
+        e.preventDefault();
+        onPriorityChange(taskId, PRIORITY_ORDER[idx - 1]);
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const columnTasks = tasks.filter((t) => t.priority === task.priority);
+        const curIdx = columnTasks.findIndex((t) => t.id === taskId);
+        const nextIdx =
+          e.key === "ArrowUp" ? Math.max(0, curIdx - 1) : Math.min(columnTasks.length - 1, curIdx + 1);
+        if (nextIdx !== curIdx) {
+          const reordered = arrayMove(columnTasks, curIdx, nextIdx);
+          const otherTasks = tasks.filter((t) => t.priority !== task.priority);
+          onReorder([...otherTasks, ...reordered]);
+        }
+      }
+    },
+    [tasks, onPriorityChange, onReorder],
+  );
   const [showInput, setShowInput] = useState(false);
   const cfg = columnConfig[priority];
   const { setNodeRef: setDroppableNodeRef } = useDroppable({ id: priority });
@@ -500,12 +545,16 @@ function Column({
                 onToggle={onToggle}
                 onDelete={onDelete}
                 onEdit={onEditTask}
+                onKeyDown={(e) => handleTaskKeyDown(e, task.id)}
               />
             ))}
             {tasks.length === 0 && (
               <div className="flex flex-col items-center justify-center py-10 text-text-muted">
                 <Circle className={`w-6 h-6 mb-2 ${emptyIconColor[cfg.emptyIcon]}`} fill="currentColor" aria-hidden="true" />
                 <p className="text-xs font-medium">Sin tareas</p>
+                <Button onClick={() => setShowInput(true)} variant="ghost" size="sm" className="text-text-primary" aria-label="Crear primera tarea en esta columna">
+                  Crear primera tarea
+                </Button>
               </div>
             )}
           </div>
@@ -646,6 +695,8 @@ export function TaskBoard({
             onDelete={onDelete}
             onEditTask={setEditingTaskId}
             onAddTask={onAddTask}
+            onPriorityChange={onPriorityChange}
+            onReorder={onReorder}
           />
           <Column
             title={columnConfig.medium.title}
@@ -655,6 +706,8 @@ export function TaskBoard({
             onDelete={onDelete}
             onEditTask={setEditingTaskId}
             onAddTask={onAddTask}
+            onPriorityChange={onPriorityChange}
+            onReorder={onReorder}
           />
           <Column
             title={columnConfig.low.title}
@@ -664,6 +717,8 @@ export function TaskBoard({
             onDelete={onDelete}
             onEditTask={setEditingTaskId}
             onAddTask={onAddTask}
+            onPriorityChange={onPriorityChange}
+            onReorder={onReorder}
           />
         </div>
       </DndContext>

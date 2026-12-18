@@ -10,7 +10,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@
 const WEEKDAYS = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa', 'Do'];
 const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const CATS: CalendarEventCategory[] = ['tarea', 'examen', 'medico', 'reunion', 'personal', 'otro'];
-const C = { tarea: { l: 'T', name: 'Tarea', c: '#c9956a' }, examen: { l: 'E', name: 'Examen', c: '#c47a6a' }, medico: { l: 'M', name: 'Médico', c: '#7aa87a' }, reunion: { l: 'R', name: 'Reunión', c: '#8898a8' }, personal: { l: 'P', name: 'Personal', c: '#c4a060' }, otro: { l: 'O', name: 'Otro', c: '#a89888' } };
+const C = {
+  tarea: { l: 'T', name: 'Tarea', c: 'var(--ui-accent)' },
+  examen: { l: 'E', name: 'Examen', c: 'var(--ui-priority-high)' },
+  medico: { l: 'M', name: 'Médico', c: 'var(--ui-success)' },
+  reunion: { l: 'R', name: 'Reunión', c: 'var(--ui-info)' },
+  personal: { l: 'P', name: 'Personal', c: 'var(--ui-priority-medium)' },
+  otro: { l: 'O', name: 'Otro', c: 'var(--ui-text-muted)' },
+};
 
 function getDM(y: number, m: number) { return new Date(y, m + 1, 0).getDate(); }
 function getFD(y: number, m: number) { const d = new Date(y, m, 1).getDay(); return d === 0 ? 6 : d - 1; }
@@ -25,8 +32,12 @@ function DayCell({ day, year, month, events, onClick, onHoverStart, onHoverEnd }
       onClick={onClick}
       onMouseEnter={e => { if (events.length > 0 && !p) onHoverStart(day, e.currentTarget.getBoundingClientRect()); }}
       onMouseLeave={onHoverEnd}
-      className={`relative w-full h-[82px] rounded flex flex-col items-center justify-center cursor-pointer hover:bg-[var(--clay-accent-soft)] ${p ? 'opacity-40' : ''} ${t ? 'ring-1 ring-[var(--clay-accent)]' : ''}`}
-      style={{ background: t ? 'var(--clay-accent-soft)' : 'var(--clay-surface)' }}
+      onFocus={e => { if (events.length > 0 && !p) onHoverStart(day, e.currentTarget.getBoundingClientRect()); }}
+      onBlur={onHoverEnd}
+      aria-current={t ? 'date' : undefined}
+      aria-label={`${day} de ${MONTH_NAMES[month]} de ${year}${events.length > 0 ? `, ${events.length} ${events.length === 1 ? 'evento' : 'eventos'}` : ''}${p ? ', pasado' : ''}`}
+      className={`relative w-full h-[clamp(56px,7vw,82px)] rounded flex flex-col items-center justify-center cursor-pointer hover:bg-[var(--ui-accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${p ? 'opacity-40' : ''} ${t ? 'ring-1 ring-[var(--ui-accent)]' : ''}`}
+      style={{ background: t ? 'var(--ui-accent-soft)' : 'var(--ui-surface)' }}
     >
       <span className={`text-sm font-semibold leading-none ${p ? 'text-text-muted' : t ? 'text-accent' : 'text-text-primary'}`}>{day}</span>
       {events.length > 0 && !p && (
@@ -38,8 +49,8 @@ function DayCell({ day, year, month, events, onClick, onHoverStart, onHoverEnd }
       )}
       {p && (
         <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 40 40">
-          <line x1="10" y1="10" x2="30" y2="30" stroke="var(--clay-error)" strokeWidth="2.5" strokeLinecap="round" />
-          <line x1="30" y1="10" x2="10" y2="30" stroke="var(--clay-error)" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="10" y1="10" x2="30" y2="30" stroke="var(--ui-danger)" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="30" y1="10" x2="10" y2="30" stroke="var(--ui-danger)" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
       )}
     </button>
@@ -73,7 +84,16 @@ function DayDialog({ dateKey }: { dateKey: string }) {
                   <Input value={editTitle} onChange={e => setEditTitle(e.target.value)} className="h-6 text-[11px]" autoFocus />
                   <div className="flex gap-1 flex-wrap">
                     {CATS.map(c => (
-                      <button key={c} type="button" onClick={() => setEditCat(c)} className={`px-1.5 py-0.5 text-[9px] rounded border ${editCat === c ? 'bg-accent text-white border-transparent' : 'border-border text-text-secondary'}`}>{C[c].name}</button>
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setEditCat(c)}
+                        aria-pressed={editCat === c}
+                        aria-label={`Categoría ${C[c].name}`}
+                        className={`px-1.5 py-0.5 text-[9px] rounded border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${editCat === c ? 'bg-accent text-[var(--ui-on-accent)] border-transparent' : 'border-border text-text-secondary'}`}
+                      >
+                        {C[c].name}
+                      </button>
                     ))}
                   </div>
                   <div className="flex gap-1 justify-end">
@@ -84,8 +104,8 @@ function DayDialog({ dateKey }: { dateKey: string }) {
               ) : (
                 <>
                   <span className="flex-1 text-[11px] text-text-primary truncate">{ev.title}</span>
-                  <button onClick={() => startEdit(ev)} className="text-[9px] text-accent hover:underline">Editar</button>
-                  <button onClick={() => handleDelete(ev.id)} className="text-[9px] text-[var(--clay-error)] hover:underline">Borrar</button>
+                  <button type="button" onClick={() => startEdit(ev)} aria-label={`Editar evento ${ev.title}`} className="text-[9px] text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">Editar</button>
+                  <button type="button" onClick={() => handleDelete(ev.id)} aria-label={`Borrar evento ${ev.title}`} className="text-[9px] text-[var(--ui-danger)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">Borrar</button>
                 </>
               )}
             </div>
@@ -98,7 +118,16 @@ function DayDialog({ dateKey }: { dateKey: string }) {
         <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Evento" autoFocus className="h-7 text-xs" />
         <div className="flex flex-wrap gap-1">
           {CATS.map(c => (
-            <button key={c} type="button" onClick={() => setCat(c)} className={`px-2 py-1 text-[11px] rounded border ${cat === c ? 'bg-accent text-white border-transparent' : 'border-border text-text-secondary'}`}>{C[c].name}</button>
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCat(c)}
+              aria-pressed={cat === c}
+              aria-label={`Categoría ${C[c].name}`}
+              className={`px-2 py-1 text-[11px] rounded border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${cat === c ? 'bg-accent text-[var(--ui-on-accent)] border-transparent' : 'border-border text-text-secondary'}`}
+            >
+              {C[c].name}
+            </button>
           ))}
         </div>
         <div className="flex gap-2 justify-end">
@@ -121,6 +150,8 @@ export function CalendarView() {
   const ebd = useMemo(() => { const o: Record<number, CalendarEvent[]> = {}; me.forEach(e => { const d = parseInt(e.dateKey.split('-')[2]); (o[d] ||= []).push(e); }); return o; }, [me]);
   const prev = () => setM(c => c === 0 ? (setY(p => p - 1), 11) : c - 1);
   const next = () => setM(c => c === 11 ? (setY(p => p + 1), 0) : c + 1);
+  const prevLabel = `Mes anterior: ${MONTH_NAMES[m === 0 ? 11 : m - 1]} ${m === 0 ? y - 1 : y}`;
+  const nextLabel = `Mes siguiente: ${MONTH_NAMES[m === 11 ? 0 : m + 1]} ${m === 11 ? y + 1 : y}`;
   const today = () => { const x = new Date(); setY(x.getFullYear()); setM(x.getMonth()); };
 
   const hoverEvents = hoverDay ? (ebd[hoverDay] || []) : [];
@@ -133,13 +164,13 @@ export function CalendarView() {
           <h2 className="text-xs font-bold text-text-primary">Calendario</h2>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={prev} className="w-6 h-6 rounded bg-surface-elevated hover:text-accent flex items-center justify-center" aria-label="Ant">
-            <ChevronLeft className="w-3.5 h-3.5" />
+          <button type="button" onClick={prev} className="w-6 h-6 rounded bg-surface-elevated hover:text-accent flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={prevLabel}>
+            <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
           <span className="text-xs font-bold font-display text-text-primary">{MONTH_NAMES[m]} {y}</span>
-          {!isT(y, m, 1) && <button onClick={today} className="text-[10px] text-accent px-1.5 py-0.5 rounded bg-accent-soft">Hoy</button>}
-          <button onClick={next} className="w-6 h-6 rounded bg-surface-elevated hover:text-accent flex items-center justify-center" aria-label="Sig">
-            <ChevronRight className="w-3.5 h-3.5" />
+          {!isT(y, m, 1) && <button onClick={today} className="text-[10px] text-text-primary px-1.5 py-0.5 rounded bg-accent-soft">Hoy</button>}
+          <button type="button" onClick={next} className="w-6 h-6 rounded bg-surface-elevated hover:text-accent flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={nextLabel}>
+            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -164,7 +195,7 @@ export function CalendarView() {
             transform: 'translate(-50%, -100%)',
           }}
         >
-          <div className="rounded-lg px-3 py-2 max-w-[200px] shadow-lg border border-border/40" style={{ background: 'var(--clay-surface)', boxShadow: '0 4px 16px rgba(0,0,0,0.3)' }}>
+          <div className="rounded-lg px-3 py-2 max-w-[200px] shadow-lg border border-border/40" style={{ background: 'var(--ui-surface)', boxShadow: 'var(--ui-shadow-elevated)' }}>
             <p className="text-[10px] font-bold text-text-primary mb-1">{hoverDay} de {MONTH_NAMES[m]}</p>
             <div className="space-y-1">
               {hoverEvents.map(ev => (

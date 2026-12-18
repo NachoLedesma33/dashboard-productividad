@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import type { Habit } from '@/types';
+import { toast } from '@/lib/toast';
 
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 import { Button } from '@/components/ui/button';
@@ -131,11 +132,22 @@ function AggregateHeatmap({ habits }: { habits: Habit[] }) {
                   const level = getLevel(c);
                   const isToday = date.getTime() === todayInThisRow.getTime();
                   return (
-                    <div
+                    <button
                       key={`${w}-${d}`}
-                      title={`${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}: ${c} ${c === 1 ? 'hábito' : 'hábitos'}`}
-                      className={`clay-dot clay-dot-${level} ${isToday ? 'ring-2 ring-[var(--clay-accent)]' : ''}`}
-                    style={isToday ? { outline: '2px solid var(--clay-accent)', outlineOffset: '2px' } : undefined}
+                      type="button"
+                      role="gridcell"
+                      aria-label={`${date.getDate()} de ${MONTHS[date.getMonth()]} ${date.getFullYear()}: ${c} ${c === 1 ? 'hábito' : 'hábitos'}`}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          toast(
+                            `${date.getDate()} de ${MONTHS[date.getMonth()]}: ${c} ${c === 1 ? 'hábito' : 'hábitos'}`,
+                            'info',
+                          );
+                        }
+                      }}
+                      className={`clay-dot clay-dot-${level} ${isToday ? 'ring-2 ring-[var(--ui-accent)]' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
+                      style={isToday ? { outline: '2px solid var(--ui-accent)', outlineOffset: '2px' } : undefined}
                     />
                   );
                 })}
@@ -226,6 +238,7 @@ export function HabitTracker({
   onAddHabit,
   onEditHabit,
 }: HabitTrackerProps) {
+  const [addOpen, setAddOpen] = useState(false);
 
   return (
     <div className="flex flex-col h-full">
@@ -239,10 +252,15 @@ export function HabitTracker({
             {habits.length}
           </span>
         </div>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="ghost" size="iconSm" aria-label="Agregar hábito">+</Button>
-          </DialogTrigger>
+        <Dialog open={addOpen} onOpenChange={setAddOpen}>
+          <Button
+            variant="ghost"
+            size="iconSm"
+            onClick={() => setAddOpen(true)}
+            aria-label="Agregar hábito"
+          >
+            +
+          </Button>
           <DialogContent className="sm:max-w-sm">
             <DialogHeader>
               <DialogTitle>Nuevo hábito</DialogTitle>
@@ -258,6 +276,9 @@ export function HabitTracker({
           <Target className="w-6 h-6 mb-2 text-text-muted" aria-hidden="true" />
           <p className="text-xs font-medium">Sin hábitos</p>
           <p className="text-xs mt-1">Agrega tu primer hábito</p>
+          <Button onClick={() => setAddOpen(true)} size="sm" variant="ghost" className="text-text-primary" aria-label="Crear primer hábito">
+            Crear hábito
+          </Button>
         </div>
       ) : (
         <>
@@ -273,8 +294,8 @@ export function HabitTracker({
                 key={habit.id}
                 className="group flex items-center gap-3 px-4 py-3 rounded-xl hover:-translate-y-0.5 transition-all duration-200"
                 style={{
-                  background: 'var(--clay-habit-item-bg)',
-                  boxShadow: '0 1px 2px var(--clay-inset-top) inset, 0 -1px 2px var(--clay-inset-bottom) inset, var(--clay-shadow-ambient)',
+                  background: 'var(--ui-surface-2)',
+                  boxShadow: 'var(--ui-card-shadow)',
                 }}
               >
                 {/* Toggle button */}

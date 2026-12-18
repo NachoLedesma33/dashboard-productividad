@@ -18,7 +18,7 @@ self.addEventListener('activate', (event) => {
 })
 
 self.addEventListener('push', (event) => {
-  let data: { title?: string; body?: string; message?: string } = {}
+  let data: { title?: string; body?: string; message?: string; messageId?: string } = {}
   try {
     if (event.data) {
       data = event.data.json()
@@ -31,13 +31,14 @@ self.addEventListener('push', (event) => {
 
   const title = data.title || 'En Ritmo'
   const body = data.message || data.body || ''
+  const messageId = data.messageId || ('push-' + Date.now())
 
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       icon: '/icon-192x192.png',
       badge: '/icon-192x192.png',
-      tag: 'push-' + Date.now(),
+      tag: messageId,
       renotify: true,
       data: { url: self.location.origin + '/' },
     })

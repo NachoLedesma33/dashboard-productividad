@@ -11,6 +11,7 @@ import {
   subDays,
 } from 'date-fns';
 import type { CompletionLogEntry } from '@/types';
+import { Button } from '@/components/ui/button';
 
 const SHORT_DAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const SHORT_MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -18,6 +19,7 @@ const SHORT_MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'S
 interface ProductivityChartProps {
   completionLog: CompletionLogEntry[];
   totalTasks: number;
+  onLoadDemo?: () => void;
 }
 
 interface ChartData {
@@ -63,7 +65,7 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Array<
   );
 }
 
-export function ProductivityChart({ completionLog, totalTasks }: ProductivityChartProps) {
+export function ProductivityChart({ completionLog, totalTasks, onLoadDemo }: ProductivityChartProps) {
   const chartData = generateChartData(completionLog);
   const totalCompleted = chartData.reduce((acc, d) => acc + d.count, 0);
 
@@ -77,7 +79,12 @@ export function ProductivityChart({ completionLog, totalTasks }: ProductivityCha
           <rect x="32" y="24" width="8" height="16" rx="2" className="fill-accent/15" />
         </svg>
         <p className="font-medium mb-1">Completa tareas para ver tu progreso</p>
-        <p className="text-sm">Las tareas completadas aparecerán aquí como gráfico</p>
+        <p className="text-sm mb-4">Las tareas completadas aparecerán aquí como gráfico</p>
+        {onLoadDemo && (
+          <Button onClick={onLoadDemo} size="sm" variant="ghost">
+            Cargar datos demo
+          </Button>
+        )}
       </div>
     );
   }
@@ -91,26 +98,26 @@ export function ProductivityChart({ completionLog, totalTasks }: ProductivityCha
         <BarChart data={chartData} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
           <defs>
             <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#818CF8" />
-              <stop offset="100%" stopColor="#6366F1" stopOpacity={0.3} />
+              <stop offset="0%" stopColor="var(--ui-accent)" />
+              <stop offset="100%" stopColor="var(--ui-accent-2)" stopOpacity={0.3} />
             </linearGradient>
           </defs>
           <XAxis
             dataKey="day"
-            tick={{ fill: '#94A0B8', fontSize: 13 }}
-            axisLine={{ stroke: '#242C3D' }}
+            tick={{ fill: 'var(--ui-text-muted)', fontSize: 13 }}
+            axisLine={{ stroke: 'var(--ui-border)' }}
             tickLine={false}
             dy={10}
           />
           <YAxis
             allowDecimals={false}
             domain={[0, Math.max(totalTasks, 1)]}
-            tick={{ fill: '#94A0B8', fontSize: 13 }}
-            axisLine={{ stroke: '#242C3D' }}
+            tick={{ fill: 'var(--ui-text-muted)', fontSize: 13 }}
+            axisLine={{ stroke: 'var(--ui-border)' }}
             tickLine={false}
             dx={-10}
           />
-          <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(99, 102, 241, 0.08)' }} />
+          <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--ui-accent-soft)' }} />
           <Bar
             dataKey="count"
             fill="url(#barGradient)"

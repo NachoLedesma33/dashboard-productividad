@@ -1,6 +1,6 @@
-# Dashboard de Productividad
+# En Ritmo · Dashboard de Productividad
 
-Una aplicación web moderna para gestionar tareas y hábitos personales, con análisis inteligente de productividad e interfaz glassmorphism completamente offline.
+Aplicación offline-first para gestión de tareas, hábitos y calendario, con 11 estilos visuales seleccionables y análisis automático de productividad.
 
 ---
 
@@ -228,6 +228,43 @@ La aplicación estará disponible en `http://localhost:5173`.
 
 ### Datos de demo
 Dentro de la aplicación, el botón **"Cargar datos demo"** en el header limpia la base de datos y carga un conjunto de tareas y hábitos de ejemplo para explorar todas las funcionalidades.
+
+---
+
+## 🎨 Catálogo de 11 Estilos Visuales
+
+Los estilos están definidos con tokens semánticos `--ui-*` y pueden mezclarse con `data-style="<id>"` en el elemento `<html>`. La firma cálida de **clay** se mantiene como base; los demás estilos amplían el abanico ofreciendo personalidades distintas, todos con modos light y dark.
+
+| ID | Base | Acción | Acento | light bg | dark bg | Filosofía |
+|---|---|---|---|---|---|---|
+| `clay` | Actual | Claymorphism + relieve orgánico | `#c9956a` | `#f5f0e8` | `#0d0a08` | Cálido, táctil, uso diario |
+| `brutal` | Swiss grid + sombra dura | `#ff5a5f` | `#f4f1ea` | `#121212` | Estructuras honestas, sin filtros |
+| `editorial` | Lectura y enfoque | `#6f42c1` | `#faf8f3` | `#111210` | Lectura, tiposetting digital |
+| `glass` | Efecto translúcido | `#00d4aa` | `#eef2ff` | `#0b1020` | Étere, ligereza visual |
+| `terminal` | Modo desarrollador | `#6ee787` | `#f2f5ec` | `#07100b` | Productividad terminal, audaz |
+| `lofi` | Ambiente relajado | `#a3e4d7` | `#f6efe3` | `#181512` | Auténtico, sin pretensiones |
+| `nordic` | Minimalismo escandinavo | `#b48ead` | `#f7f8f5` | `#111614` | Simple, ordenado |
+| `blueprint` | Estructuras limpias | `#3b82f6` | `#f4f7fa` | `#091521` | Organizado, sistema |
+| `pop` | Diseño vibrante y divertido | `#ec4899` | `#fff7ed` | `#1b1020` | Alegre, lúdico |
+| `noir` | Modo oscuro sofisticado | `#18181b` | `#f6f4f0` | `#0c0c0c` | Sofisticado, profundo |
+| `synth` | Futurismo digital | `#a855f7` | `#f5f1ff` | `#090518` | Digital, synthwave |
+
+### Mezcla de reglas (por estilo)
+
+1. **Una base + una textura + un acento** — cada estilo combina un sistema base, una textura visual y un color de acento coherente.
+2. **Un solo sistema de profundidad** — no mezclar blur de glass con sombras duras de brutal.
+3. **Un solo sistema de tipografía** — Display + body, máximo un tercer mono para datos.
+4. **Un solo lenguaje de movimiento** — clay rebota, editorial apenas se mueve, terminal parpadea, synth hace glow.
+5. **Accesibilidad manda** — contraste validado con axe; el estilo no excusa texto ilegible.
+6. **Cada estilo tokeniza todo** — hex solo en su archivo `src/styles/themes/<id>.css`.
+
+### Tokens semánticos
+
+Todo color pasa por tokens `--ui-*` en `src/styles/themes/tokens.css`. Hex solo en archivos de tema (excepción: mapa de bootstrap en `index.html`).
+
+### Seleccionar estilo
+
+Usa el selector de apariencia (Radix Dialog con 11 tarjetas) que persiste en `localStorage` con la clave `ritmo:style`. El diálogo se mantiene abierto al elegir para comparar estilos al instante.
 
 ---
 

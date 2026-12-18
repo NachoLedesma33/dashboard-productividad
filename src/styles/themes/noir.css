@@ -1,0 +1,61 @@
+/* Noir ejecutivo — tokens semánticos light/dark */
+
+[data-style="noir"] {
+  --ui-bg: #0c0c0c;
+  --ui-bg-alt: #111111;
+  --ui-surface: #141414;
+  --ui-surface-2: #1c1c1c;
+  --ui-border: #2b2b2b;
+  --ui-text: #f4f1ea;
+  --ui-text-2: #c8c3b8;
+  --ui-text-muted: #8f8b82;
+  --ui-accent: #d4af77;
+  --ui-accent-hover: #e3c392;
+  --ui-accent-2: #9ca3af;
+  --ui-accent-soft: rgb(212 175 119 / 0.14);
+  --ui-priority-high: #b87b7b;
+  --ui-priority-medium: #d4af77;
+  --ui-priority-low: #8fb39a;
+  --ui-success: #8fb39a;
+  --ui-warning: #d4af77;
+  --ui-danger: #b87b7b;
+  --ui-info: #9ca3af;
+  --ui-on-accent: #0c0c0c;
+  --ui-font-display: Georgia, "Times New Roman", serif;
+  --ui-radius: 0.5rem;
+  --ui-radius-card: 0.625rem;
+  --ui-radius-lg: 0.75rem;
+  --ui-card-border: 1px solid var(--ui-border);
+  --ui-card-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  --ui-card-shadow-hover: 0 16px 40px rgb(0 0 0 / 0.45);
+  --ui-button-shadow: none;
+  --ui-button-shadow-hover: 0 6px 18px rgb(0 0 0 / 0.3);
+  --ui-motion: ease;
+  --ui-duration: 0.34s;
+  --ui-duration-card: 0.34s;
+}
+
+[data-style="noir"][data-theme="light"] {
+  --ui-bg: #f6f4f0;
+  --ui-bg-alt: #efece5;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f7f5f0;
+  --ui-border: #dcd7ce;
+  --ui-text: #141414;
+  --ui-text-2: #45433e;
+  --ui-text-muted: #77746d;
+  --ui-accent: #8a6b35;
+  --ui-accent-hover: #705629;
+  --ui-accent-2: #2e2e2e;
+  --ui-accent-soft: rgb(138 107 53 / 0.12);
+  --ui-priority-high: #9b4f4f;
+  --ui-priority-medium: #8a6b35;
+  --ui-priority-low: #3f6b4f;
+  --ui-success: #3f6b4f;
+  --ui-warning: #8a6b35;
+  --ui-danger: #9b4f4f;
+  --ui-info: #4b5563;
+  --ui-on-accent: #ffffff;
+  --ui-card-shadow: 0 10px 30px rgb(20 20 20 / 0.08);
+  --ui-card-shadow-hover: 0 16px 40px rgb(20 20 20 / 0.12);
+}

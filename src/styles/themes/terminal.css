@@ -1,0 +1,61 @@
+/* Terminal CRT — tokens semánticos light/dark */
+
+[data-style="terminal"] {
+  --ui-bg: #07100b;
+  --ui-bg-alt: #0a160f;
+  --ui-surface: #0d1a12;
+  --ui-surface-2: #12241a;
+  --ui-border: #245c37;
+  --ui-text: #b8f7c6;
+  --ui-text-2: #8fd8a4;
+  --ui-text-muted: #6faf83;
+  --ui-accent: #6ee787;
+  --ui-accent-hover: #8ff0a3;
+  --ui-accent-2: #f5c451;
+  --ui-accent-soft: rgb(110 231 135 / 0.14);
+  --ui-priority-high: #ff6b6b;
+  --ui-priority-medium: #f5c451;
+  --ui-priority-low: #6ee787;
+  --ui-success: #6ee787;
+  --ui-warning: #f5c451;
+  --ui-danger: #ff6b6b;
+  --ui-info: #7dd3fc;
+  --ui-on-accent: #07100b;
+  --ui-font-body: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --ui-font-display: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --ui-radius: 0;
+  --ui-radius-card: 0;
+  --ui-radius-lg: 0;
+  --ui-card-border: 1px solid var(--ui-border);
+  --ui-card-shadow: none;
+  --ui-card-shadow-hover: none;
+  --ui-button-shadow: none;
+  --ui-button-shadow-hover: none;
+  --ui-bg-image: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--ui-text) 4%, transparent), color-mix(in srgb, var(--ui-text) 4%, transparent) 1px, transparent 1px, transparent 4px);
+  --ui-motion: cubic-bezier(0, 0, 1, 1);
+  --ui-duration: 0.08s;
+  --ui-duration-card: 0.08s;
+}
+
+[data-style="terminal"][data-theme="light"] {
+  --ui-bg: #f2f5ec;
+  --ui-bg-alt: #e8eee0;
+  --ui-surface: #fbfcf7;
+  --ui-surface-2: #eef3e5;
+  --ui-border: #b7c4a8;
+  --ui-text: #17301f;
+  --ui-text-2: #2f5d3c;
+  --ui-text-muted: #5f7f68;
+  --ui-accent: #2f7d46;
+  --ui-accent-hover: #235e35;
+  --ui-accent-2: #d97706;
+  --ui-accent-soft: rgb(47 125 70 / 0.12);
+  --ui-priority-high: #b91c1c;
+  --ui-priority-medium: #b45309;
+  --ui-priority-low: #2f7d46;
+  --ui-success: #2f7d46;
+  --ui-warning: #b45309;
+  --ui-danger: #b91c1c;
+  --ui-info: #0369a1;
+  --ui-on-accent: #ffffff;
+}

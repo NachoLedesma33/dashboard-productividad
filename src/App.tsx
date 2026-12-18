@@ -9,7 +9,9 @@ import { Toaster } from "@/components/ui/Toaster";
 import { toast } from "@/lib/toast";
 import { PlanDelDia } from "@/components/ui/PlanDelDia";
 import { NotificationSettingsDialog } from "@/components/notifications/NotificationSettings";
-import { Sparkles, FileText, Sun, Moon } from "lucide-react";
+import { AppearancePicker } from "@/components/ui/AppearancePicker";
+import { Sparkles, FileText } from "lucide-react";
+import { seedDatabase } from "@/utils/seedData";
 import { scheduleTaskReminder, cancelTaskReminder, scheduleItemReminder, cancelItemReminder } from "@/utils/notifications/scheduler";
 import { subscribeToPush, scheduleReminder, cancelReminder } from "@/utils/notifications/pushManager";
 
@@ -35,8 +37,8 @@ function TaskBoardSkeleton() {
           </div>
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-[88px] bg-surface-elevated rounded-xl animate-pulse p-4">
-              <div className="h-3 w-3/4 bg-white/5 rounded animate-pulse mb-2" />
-              <div className="h-2 w-1/3 bg-white/5 rounded animate-pulse" />
+              <div className="h-3 w-3/4 bg-[var(--ui-inset-top)] rounded animate-pulse mb-2" />
+              <div className="h-2 w-1/3 bg-[var(--ui-inset-top)] rounded animate-pulse" />
             </div>
           ))}
         </div>
@@ -48,24 +50,10 @@ function TaskBoardSkeleton() {
 function App() {
   const { settings: notifSettings, permission: notifPermission, isSupported: notifSupported, updateSettings: updateNotifSettings, enable: enableNotifications, syncReminders } = useNotifications();
 
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    const stored = localStorage.getItem('theme');
-    return stored === 'light' ? 'light' : 'dark';
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d0a08' : '#f5f0e8');
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
-  }, []);
   const {
     tasks,
     completionLog,
+    isLoading: tasksLoading,
     fetchTasks,
     addTask,
     toggleTask,
@@ -76,6 +64,7 @@ function App() {
   } = useTaskStore();
   const {
     habits,
+    isLoading: habitsLoading,
     fetchHabits,
     addHabit,
     updateHabit,
@@ -85,9 +74,12 @@ function App() {
     getTodayStatus,
     getStreak,
   } = useHabitStore();
-  const { events, updateEvent } = useCalendarStore();
+  const { events, addEvent, updateEvent } = useCalendarStore();
 
   const [planOpen, setPlanOpen] = useState(false);
+  const [onboarded, setOnboarded] = useState(
+    () => localStorage.getItem("ritmo:onboarded") === "1",
+  );
 
   useEffect(() => {
     import("@/db/database").then(({ purgeOldCompletionLogs }) => {
@@ -299,6 +291,27 @@ function App() {
     toast("Reporte semanal descargado", "success");
   }, [habits, completionLog]);
 
+  const dismissOnboarding = useCallback(() => {
+    localStorage.setItem("ritmo:onboarded", "1");
+    setOnboarded(true);
+  }, []);
+
+  const handleLoadDemo = useCallback(async () => {
+    await seedDatabase();
+    if (events.length === 0) {
+      const keyFor = (offset: number) => {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      };
+      addEvent("Reunión de equipo", keyFor(0), "reunion");
+      addEvent("Entrega de informe", keyFor(1), "tarea");
+    }
+    await Promise.all([fetchTasks(), fetchHabits()]);
+    dismissOnboarding();
+    toast("Datos de ejemplo cargados", "success");
+  }, [addEvent, dismissOnboarding, events.length, fetchHabits, fetchTasks]);
+
   const now = new Date();
   const today = `${DAY_NAMES[now.getDay()]}, ${now.getDate()} de ${MONTH_NAMES[now.getMonth()]}`;
   const todayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
@@ -321,6 +334,9 @@ function App() {
     [habits, getStreak],
   );
 
+  const showOnboarding =
+    !onboarded && !tasksLoading && !habitsLoading && totalTasks === 0 && habits.length === 0;
+
   return (
     <div className="min-h-screen px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
       <div className="max-w-[1600px] mx-auto">
@@ -334,8 +350,8 @@ function App() {
                     En Ritmo
                   </span>
                   <span className="hidden sm:inline-block w-px h-6 bg-border/50" aria-hidden="true"></span>
-                  <span className="text-sm font-medium text-text-secondary uppercase tracking-wide opacity-70">
-                    Dashboard de Productividad
+                  <span className="text-sm font-medium text-text-secondary tracking-wide opacity-70">
+                    Productividad en calma
                   </span>
                 </div>
                 <p className="text-base text-text-secondary capitalize">
@@ -355,11 +371,12 @@ function App() {
                 <Button
                   onClick={handleWeeklyReport}
                   variant="outline"
-                  size="lg"
-                  className="self-start font-semibold"
+                  size="icon"
+                  className="self-start"
+                  aria-label="Descargar reporte semanal"
+                  title="Descargar reporte semanal"
                 >
-                  <FileText className="w-4 h-4 mr-1.5 icon-clay" aria-hidden="true" />
-                  Reporte semanal
+                  <FileText className="icon-clay" aria-hidden="true" />
                 </Button>
                 <NotificationSettingsDialog
                   settings={notifSettings}
@@ -380,20 +397,46 @@ function App() {
           </div>
         </header>
 
+        {showOnboarding && (
+          <section
+            className="surface-card p-5 mb-8 animate-fade-in"
+            role="region"
+            aria-label="Primeros pasos"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <h2 className="text-sm font-bold text-text-primary">Empieza en ritmo</h2>
+                <p className="text-sm text-text-secondary">
+                  Carga datos de ejemplo para explorar el dashboard, o empieza vacío y crea lo tuyo.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={handleLoadDemo} size="sm" variant="default">
+                  <Sparkles className="icon-clay" aria-hidden="true" />
+                  Cargar ejemplo
+                </Button>
+                <Button onClick={dismissOnboarding} size="sm" variant="outline">
+                  Empezar vacío
+                </Button>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Metrics — piedras ovaladas */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10 animate-slide-in"
           style={{ animationDelay: "0.05s" }}
         >
           <div className="flex flex-col items-center py-6 px-4 surface-card clip-pebble">
-            <p className="text-3xl font-bold font-display text-engraved leading-none mb-1">
+            <p className="metric-number text-3xl font-bold font-display text-engraved leading-none mb-1">
               {totalTasks}
             </p>
             <p className="text-xs text-text-secondary font-medium text-center">
-              Tareas totales hoy
+              Tareas totales
             </p>
           </div>
           <div className="flex flex-col items-center py-6 px-4 surface-card clip-pebble">
-            <p className="text-3xl font-bold font-display text-engraved leading-none mb-1">
+            <p className="metric-number text-3xl font-bold font-display text-engraved leading-none mb-1">
               {completedToday}
             </p>
             <p className="text-xs text-text-secondary font-medium text-center">
@@ -401,15 +444,15 @@ function App() {
             </p>
           </div>
           <div className="flex flex-col items-center py-6 px-4 surface-card clip-pebble">
-            <p className="text-3xl font-bold font-display text-engraved leading-none mb-1">
+            <p className="metric-number text-3xl font-bold font-display text-engraved leading-none mb-1">
               {rate}%
             </p>
             <p className="text-xs text-text-secondary font-medium text-center">
-              Completadas
+              Tasa de completado
             </p>
           </div>
           <div className="flex flex-col items-center py-6 px-4 surface-card clip-pebble">
-            <p className="text-3xl font-bold font-display text-engraved leading-none mb-1">
+            <p className="metric-number text-3xl font-bold font-display text-engraved leading-none mb-1">
               {bestStreak}
             </p>
             <p className="text-xs text-text-secondary font-medium text-center">
@@ -430,7 +473,7 @@ function App() {
         <main className="space-y-12">
           {/* Top Row: Tasks and Habits */}
           <div
-            className="grid grid-cols-1 xl:grid-cols-[10fr_1fr] gap-8 animate-slide-in"
+            className="grid grid-cols-1 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,1fr)] gap-8 animate-slide-in"
             style={{ animationDelay: "0.1s" }}
           >
             {/* Task Board */}
@@ -471,7 +514,7 @@ function App() {
 
           {/* Calendar + Insights Row */}
           <div
-            className="grid grid-cols-1 lg:grid-cols-[960px_1fr] gap-8 animate-slide-in"
+            className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-8 animate-slide-in"
             style={{ animationDelay: "0.2s" }}
           >
             {/* Calendar */}
@@ -496,7 +539,11 @@ function App() {
           >
             <div className="surface-card p-5">
               <Suspense fallback={<div className="flex items-center justify-center min-h-[200px]"><div className="loading-spinner" /></div>}>
-                <ProductivityChart completionLog={completionLog} totalTasks={totalTasks} />
+                <ProductivityChart
+                  completionLog={completionLog}
+                  totalTasks={totalTasks}
+                  onLoadDemo={handleLoadDemo}
+                />
               </Suspense>
             </div>
           </div>
@@ -517,20 +564,7 @@ function App() {
 
       <Toaster />
 
-      {/* Floating theme toggle */}
-      <button
-        onClick={toggleTheme}
-        className="fixed bottom-6 left-6 z-[9999] w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-200"
-        aria-label={theme === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'}
-        style={{
-          background: 'var(--clay-btn-bg)',
-          color: 'var(--clay-btn-text)',
-          boxShadow: '0 1px 2px var(--clay-inset-top) inset, 0 -1px 2px var(--clay-inset-bottom) inset, var(--clay-shadow-ambient)',
-          clipPath: 'polygon(4% 0%, 96% 0%, 100% 18%, 100% 82%, 96% 100%, 4% 100%, 0% 82%, 0% 18%)',
-        }}
-      >
-        {theme === 'dark' ? <Sun className="w-4 h-4 icon-clay" aria-hidden="true" /> : <Moon className="w-4 h-4 icon-clay" aria-hidden="true" />}
-      </button>
+      <AppearancePicker />
     </div>
   );
 }

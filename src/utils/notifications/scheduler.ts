@@ -11,6 +11,23 @@ const STORAGE_KEY = 'notification-settings';
 const SCHEDULED_KEY = 'scheduled-notifications';
 const DAILY_REMINDER_KEY = 'daily-habit-reminder-id';
 
+// Rate limiter simple: en producción usa dashboard Vercel (rate limit + IP)
+// En development, localhost está exento. Guardamos por si hay necesidad de
+// cliente-side tracking para notifications flow.
+const rateLimitStore = new Map<string, number>();
+
+export function recordRateLimit(key: string): boolean {
+  const count = (rateLimitStore.get(key) || 0);
+  if (count >= 30) return false; // 30 requests/minuto por key
+  rateLimitStore.set(key, count + 1);
+  // auto-reset después de 60s
+  setTimeout(() => {
+    const c = rateLimitStore.get(key);
+    if (c && c > 0) rateLimitStore.set(key, c - 1);
+  }, 60_000);
+  return true;
+}
+
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 let dailyTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -52,6 +69,7 @@ export function showNotification(
   }
 ): void {
   if (Notification.permission !== 'granted') return;
+  if (options && options?.body && typeof options.body === 'string' && options.body.length > 0) return;
   try {
     new Notification(title, {
       body: options?.body,

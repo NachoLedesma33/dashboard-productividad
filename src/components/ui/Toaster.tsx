@@ -16,9 +16,9 @@ export function Toaster() {
           key={t.id}
           className="flex items-center gap-2.5 px-4 py-3 pr-6 rounded-full text-sm font-semibold pointer-events-auto animate-toast-enter"
           style={{
-            background: 'var(--clay-toast-bg)',
-            color: 'var(--clay-text-primary)',
-            boxShadow: 'var(--clay-shadow-ambient), 0 1px 2px var(--clay-inset-top) inset, 0 -1px 2px var(--clay-inset-bottom) inset',
+            background: 'var(--ui-toast)',
+            color: 'var(--ui-text)',
+            boxShadow: 'var(--ui-card-shadow)',
             clipPath: 'polygon(4% 0%, 96% 0%, 100% 18%, 100% 82%, 96% 100%, 4% 100%, 0% 82%, 0% 18%)',
           }}
         >

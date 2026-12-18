@@ -1,0 +1,65 @@
+/* Synthwave — tokens semánticos light/dark */
+
+[data-style="synth"] {
+  --ui-bg: #090518;
+  --ui-bg-alt: #10082a;
+  --ui-surface: #130a2e;
+  --ui-surface-2: #1d1040;
+  --ui-border: #2a1b5e;
+  --ui-text: #ede9fe;
+  --ui-text-2: #cfc4f0;
+  --ui-text-muted: #a494d0;
+  --ui-accent: #a855f7;
+  --ui-accent-hover: #c084fc;
+  --ui-accent-2: #f472b6;
+  --ui-accent-soft: rgb(168 85 247 / 0.18);
+  --ui-cyan: #22d3ee;
+  --ui-priority-high: #f472b6;
+  --ui-priority-medium: #f5c451;
+  --ui-priority-low: #22d3ee;
+  --ui-success: #22d3ee;
+  --ui-warning: #f5c451;
+  --ui-danger: #f472b6;
+  --ui-info: #22d3ee;
+  --ui-on-accent: #090518;
+  --ui-font-display: "Orbitron", "Space Grotesk", sans-serif;
+  --ui-radius: 0.5rem;
+  --ui-radius-card: 0.875rem;
+  --ui-radius-lg: 1rem;
+  --ui-card-border: 1px solid var(--ui-border);
+  --ui-card-shadow: 0 0 20px rgb(168 85 247 / 0.25);
+  --ui-card-shadow-hover: 0 0 34px rgb(244 114 182 / 0.32);
+  --ui-button-shadow: 0 0 16px rgb(168 85 247 / 0.3);
+  --ui-button-shadow-hover: 0 0 26px rgb(244 114 182 / 0.38);
+  --ui-shadow-glow: 0 0 24px rgb(244 114 182 / 0.3);
+  --ui-bg-image: linear-gradient(color-mix(in srgb, var(--ui-border) 30%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ui-border) 30%, transparent) 1px, transparent 1px), radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--ui-accent-2) 22%, transparent), transparent 55%);
+  --ui-motion: ease;
+  --ui-duration: 0.2s;
+  --ui-duration-card: 0.2s;
+}
+
+[data-style="synth"][data-theme="light"] {
+  --ui-bg: #f5f1ff;
+  --ui-bg-alt: #ebe4ff;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f3eeff;
+  --ui-border: #d9cff7;
+  --ui-text: #1b1035;
+  --ui-text-2: #45316e;
+  --ui-text-muted: #77639e;
+  --ui-accent: #7c3aed;
+  --ui-accent-hover: #6d28d9;
+  --ui-accent-2: #db2777;
+  --ui-accent-soft: rgb(124 58 237 / 0.12);
+  --ui-cyan: #0891b2;
+  --ui-priority-high: #db2777;
+  --ui-priority-medium: #b45309;
+  --ui-priority-low: #0891b2;
+  --ui-success: #0891b2;
+  --ui-warning: #b45309;
+  --ui-danger: #db2777;
+  --ui-info: #0891b2;
+  --ui-on-accent: #ffffff;
+  --ui-card-shadow: 0 0 20px rgb(124 58 237 / 0.12);
+  --ui-card-shadow-hover: 0 0 30px rgb(219 39 119 / 0.18);
+}

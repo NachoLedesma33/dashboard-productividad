@@ -1,0 +1,65 @@
+/* Neo-Brutalismo — tokens semánticos light/dark */
+
+[data-style="brutal"] {
+  --ui-bg: #121212;
+  --ui-bg-alt: #1e1e1e;
+  --ui-surface: #1e1e1e;
+  --ui-surface-2: #2b2b2b;
+  --ui-border: #f5f5f5;
+  --ui-text: #fafafa;
+  --ui-text-2: #d4d4d4;
+  --ui-text-muted: #a3a3a3;
+  --ui-accent: #ff6b6b;
+  --ui-accent-hover: #ff8787;
+  --ui-accent-2: #ffd93d;
+  --ui-accent-soft: rgb(255 107 107 / 0.18);
+  --ui-priority-high: #ff6b6b;
+  --ui-priority-medium: #ffd93d;
+  --ui-priority-low: #66bb6a;
+  --ui-success: #66bb6a;
+  --ui-warning: #ffd93d;
+  --ui-danger: #ff6b6b;
+  --ui-info: #7dd3fc;
+  --ui-on-accent: #111111;
+  --ui-font-display: "Archivo Black", "Space Grotesk", sans-serif;
+  --ui-radius: 0.125rem;
+  --ui-radius-card: 0.125rem;
+  --ui-radius-lg: 0.25rem;
+  --ui-card-border: 3px solid var(--ui-border);
+  --ui-card-shadow: 5px 5px 0 var(--ui-accent-2);
+  --ui-card-shadow-hover: 7px 7px 0 var(--ui-accent-2);
+  --ui-button-shadow: 4px 4px 0 var(--ui-border);
+  --ui-button-shadow-hover: 2px 2px 0 var(--ui-border);
+  --ui-priority-high-bg: var(--ui-accent);
+  --ui-priority-high-text: #111111;
+  --ui-priority-medium-bg: var(--ui-accent-2);
+  --ui-priority-medium-text: #111111;
+  --ui-priority-low-bg: var(--ui-success);
+  --ui-priority-low-text: #111111;
+  --ui-motion: cubic-bezier(0.2, 0, 0, 1);
+  --ui-duration: 0.14s;
+  --ui-duration-card: 0.14s;
+}
+
+[data-style="brutal"][data-theme="light"] {
+  --ui-bg: #f4f1ea;
+  --ui-bg-alt: #ffffff;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f0ece3;
+  --ui-border: #111111;
+  --ui-text: #111111;
+  --ui-text-2: #333333;
+  --ui-text-muted: #666666;
+  --ui-accent: #ff5a5f;
+  --ui-accent-hover: #e0484d;
+  --ui-accent-2: #ffd93d;
+  --ui-accent-soft: rgb(255 90 95 / 0.16);
+  --ui-priority-high: #ff5a5f;
+  --ui-priority-medium: #ffd93d;
+  --ui-priority-low: #2e7d32;
+  --ui-success: #2e7d32;
+  --ui-warning: #b88700;
+  --ui-danger: #ff5a5f;
+  --ui-info: #0369a1;
+  --ui-on-accent: #111111;
+}
