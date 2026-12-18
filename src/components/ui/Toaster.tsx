@@ -1,29 +1,38 @@
 import { useToastListener, type Toast } from "@/lib/toast";
+import { useAppearance } from "@/hooks/useAppearance";
+import { StyleIcon, type AppIconName } from "@/components/ui/StyleIcon";
 
-const emojiMap: Record<Toast["type"], string> = {
-  success: "✓",
-  error: "✗",
-  info: "·",
+const iconMap: Record<Toast["type"], AppIconName> = {
+  success: "check",
+  error: "close",
+  info: "sparkles",
 };
 
 export function Toaster() {
   const toasts = useToastListener();
+  const { style } = useAppearance();
 
   return (
-    <div className="fixed bottom-6 right-6 z-[9999] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full" role="status" aria-live="polite" aria-atomic="true">
+    <div
+      className="fixed bottom-6 right-6 z-[9999] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="flex items-center gap-2.5 px-4 py-3 pr-6 rounded-full text-sm font-semibold pointer-events-auto animate-toast-enter"
+          className="toast-item flex items-center gap-2.5 px-4 py-3 pr-5 text-sm font-semibold pointer-events-auto animate-toast-enter"
           style={{
-            background: 'var(--ui-toast)',
-            color: 'var(--ui-text)',
-            boxShadow: 'var(--ui-card-shadow)',
-            clipPath: 'polygon(4% 0%, 96% 0%, 100% 18%, 100% 82%, 96% 100%, 4% 100%, 0% 82%, 0% 18%)',
+            background: style === "brutal" ? undefined : "var(--ui-toast)",
+            color: style === "brutal" ? undefined : "var(--ui-text)",
+            boxShadow: style === "brutal" ? undefined : "var(--ui-card-shadow)",
           }}
         >
-          <span className="icon-clay text-sm">{emojiMap[t.type]}</span>
-          <span>{t.message}</span>
+          <StyleIcon name={iconMap[t.type]} className="w-4 h-4 shrink-0 text-accent" />
+          <span className="min-w-0">
+            {style === "terminal" ? `[${t.type.toUpperCase()}] ${t.message}` : t.message}
+          </span>
         </div>
       ))}
     </div>

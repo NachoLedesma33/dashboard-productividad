@@ -21,6 +21,8 @@
   --ui-danger: #c98f8f;
   --ui-info: #9db8c8;
   --ui-on-accent: #111614;
+  --ui-font-body: "DM Sans", "Inter", system-ui, sans-serif;
+  --ui-font-display: "DM Sans", "Inter", system-ui, sans-serif;
   --ui-radius: 0.875rem;
   --ui-radius-card: 1rem;
   --ui-radius-lg: 1.25rem;

@@ -1,6 +1,6 @@
 import { subDays, startOfDay } from 'date-fns';
 import type { Task, Habit } from '@/types';
-import { db } from '@/db/database';
+import { getDb } from '@/db/lazyDb';
 
 function createDateWithHour(base: Date, hour: number): Date {
   const d = new Date(base);
@@ -13,6 +13,7 @@ function subHours(date: Date, hours: number): Date {
 }
 
 export async function seedDatabase(): Promise<void> {
+  const { db } = await getDb();
   const today = new Date();
   const todayStart = startOfDay(today);
 
@@ -85,6 +86,8 @@ export async function seedDatabase(): Promise<void> {
     },
   ];
 
-  await db.tasks.bulkPut(sampleTasks);
-  await db.habits.bulkPut(sampleHabits);
+  await Promise.all([
+    db.tasks.bulkPut(sampleTasks),
+    db.habits.bulkPut(sampleHabits),
+  ]);
 }

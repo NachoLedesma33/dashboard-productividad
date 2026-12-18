@@ -1,0 +1,821 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Estructura y personalidad radical por estilo (NO solo colores)
+   Cada [data-style="<id>"] redefine layout, bordes, tipografía, chrome,
+   métricas, botones, inputs, modales, toasts y celdas.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. CLAY — Arcilla cálida táctil, piedras suaves ── */
+[data-style="clay"] .app-shell-header {
+  border-radius: 1.75rem;
+}
+[data-style="clay"] .kpi-tile {
+  border-radius: 1.65rem;
+}
+[data-style="clay"] .modal-frame {
+  border-radius: 1.75rem;
+}
+[data-style="clay"] .toast-item {
+  border-radius: 999px;
+}
+
+/* ── 2. BRUTAL — Neo-brutalismo raw, bordes gruesos, sombras duras, stickers ── */
+[data-style="brutal"] body {
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--ui-border) 22%, transparent) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+}
+[data-style="brutal"] .app-shell-header {
+  border: 3px solid var(--ui-border);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--ui-accent-2);
+  background: var(--ui-surface);
+}
+[data-style="brutal"] .style-badge {
+  background: var(--ui-accent-2);
+  color: #111111;
+  border: 2px solid #111111;
+  transform: rotate(-2deg);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 #111111;
+  font-weight: 800;
+}
+[data-style="brutal"] .kpi-grid {
+  gap: 1rem;
+}
+[data-style="brutal"] .kpi-tile {
+  border: 3px solid var(--ui-border);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--ui-border);
+  align-items: flex-start;
+  text-align: left;
+  position: relative;
+}
+[data-style="brutal"] .kpi-tile:nth-child(2) {
+  box-shadow: 5px 5px 0 var(--ui-accent);
+}
+[data-style="brutal"] .kpi-tile:nth-child(3) {
+  box-shadow: 5px 5px 0 var(--ui-accent-2);
+}
+[data-style="brutal"] .kpi-tile:nth-child(4) {
+  box-shadow: 5px 5px 0 var(--ui-success);
+}
+[data-style="brutal"] .kpi-tile .metric-number {
+  font-size: 2.6rem;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+[data-style="brutal"] .surface-card {
+  border-radius: 0;
+  border: 3px solid var(--ui-border);
+  box-shadow: 6px 6px 0 var(--ui-border);
+}
+[data-style="brutal"] .surface-card:hover {
+  box-shadow: 8px 8px 0 var(--ui-accent-2);
+}
+[data-style="brutal"] .btn-clay,
+[data-style="brutal"] button[data-ui-btn] {
+  border-radius: 0;
+  border: 3px solid var(--ui-border);
+  box-shadow: 4px 4px 0 var(--ui-border);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 800;
+}
+[data-style="brutal"] .btn-clay:hover,
+[data-style="brutal"] button[data-ui-btn]:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ui-accent-2);
+}
+[data-style="brutal"] .btn-clay:active,
+[data-style="brutal"] button[data-ui-btn]:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ui-border);
+}
+[data-style="brutal"] input[data-ui-input] {
+  border-radius: 0;
+  border: 3px solid var(--ui-border);
+  font-weight: 600;
+}
+[data-style="brutal"] .modal-frame {
+  border-radius: 0;
+  border: 4px solid var(--ui-border);
+  box-shadow: 12px 12px 0 var(--ui-accent-2);
+}
+[data-style="brutal"] .modal-chrome {
+  background: var(--ui-accent-2);
+  color: #111111;
+  border-bottom: 3px solid #111111;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+[data-style="brutal"] .toast-item {
+  border-radius: 0;
+  border: 3px solid #111111;
+  background: var(--ui-accent-2);
+  color: #111111;
+  box-shadow: 5px 5px 0 #111111;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+[data-style="brutal"] h1,
+[data-style="brutal"] h2,
+[data-style="brutal"] h3 {
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+[data-style="brutal"] .clip-pebble {
+  border-radius: 0;
+}
+
+/* ── 3. EDITORIAL — Swiss broadsheet, serif, líneas hairline, sin sombras ── */
+[data-style="editorial"] .surface-card {
+  border-radius: 2px;
+  border: 1px solid var(--ui-border);
+  box-shadow: none;
+}
+[data-style="editorial"] .surface-card:hover {
+  box-shadow: none;
+  border-color: var(--ui-text-muted);
+}
+[data-style="editorial"] .app-shell-header {
+  border: none;
+  border-top: 3px solid var(--ui-text);
+  border-bottom: 1px solid var(--ui-border);
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+[data-style="editorial"] .style-badge {
+  border: 1px solid var(--ui-border);
+  background: transparent;
+  border-radius: 0;
+  font-family: var(--ui-font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+}
+[data-style="editorial"] .kpi-grid {
+  gap: 0;
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+}
+[data-style="editorial"] .kpi-tile {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--ui-border);
+  border-radius: 0;
+  box-shadow: none;
+  align-items: flex-start;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+[data-style="editorial"] .kpi-tile:last-child {
+  border-right: none;
+}
+[data-style="editorial"] .kpi-tile .metric-number {
+  font-family: var(--ui-font-display);
+  font-style: italic;
+  font-size: 3rem;
+  font-weight: 400;
+}
+[data-style="editorial"] .btn-clay,
+[data-style="editorial"] button[data-ui-btn] {
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid var(--ui-text);
+  background: var(--ui-text);
+  color: var(--ui-bg);
+}
+[data-style="editorial"] .btn-clay:hover {
+  transform: none;
+  opacity: 0.88;
+}
+[data-style="editorial"] input[data-ui-input] {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--ui-text-muted);
+  background: transparent;
+  box-shadow: none;
+  padding-left: 0;
+}
+[data-style="editorial"] .modal-frame {
+  border-radius: 0;
+  border: 1px solid var(--ui-text);
+  box-shadow: none;
+}
+[data-style="editorial"] .modal-chrome {
+  border-bottom: 2px solid var(--ui-text);
+  font-family: var(--ui-font-mono);
+  letter-spacing: 0.16em;
+  background: transparent;
+}
+[data-style="editorial"] .toast-item {
+  border-radius: 0;
+  border: 1px solid var(--ui-text);
+  box-shadow: none;
+  font-family: var(--ui-font-mono);
+}
+[data-style="editorial"] .clip-pebble {
+  border-radius: 2px;
+}
+
+/* ── 4. GLASS — Obsidian black professional glassmorphism ── */
+[data-style="glass"] .surface-card {
+  border-radius: 1.35rem;
+  backdrop-filter: var(--ui-backdrop);
+  -webkit-backdrop-filter: var(--ui-backdrop);
+  border: var(--ui-card-border);
+  box-shadow: var(--ui-card-shadow);
+}
+[data-style="glass"] .app-shell-header {
+  border-radius: 1.75rem;
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--ui-text) 14%, transparent);
+}
+[data-style="glass"] .style-badge {
+  border: 1px solid color-mix(in srgb, var(--ui-accent-2) 40%, transparent);
+  background: color-mix(in srgb, var(--ui-accent-2) 12%, transparent);
+  color: var(--ui-text);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+}
+[data-style="glass"] .kpi-tile {
+  border-radius: 1.25rem;
+  align-items: flex-start;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+[data-style="glass"] .kpi-tile .metric-number {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, var(--ui-text) 20%, color-mix(in srgb, var(--ui-text) 55%, transparent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-style="glass"] .btn-clay {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--ui-text) 18%, transparent);
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-text) 16%, transparent), color-mix(in srgb, var(--ui-text) 6%, transparent));
+  color: var(--ui-text);
+}
+[data-style="glass"] .btn-clay:hover {
+  border-color: color-mix(in srgb, var(--ui-text) 32%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-text) 24%, transparent), color-mix(in srgb, var(--ui-text) 10%, transparent));
+}
+[data-style="glass"] input[data-ui-input] {
+  background: color-mix(in srgb, var(--ui-text) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ui-text) 14%, transparent);
+  border-radius: 0.875rem;
+  backdrop-filter: blur(12px);
+}
+[data-style="glass"] .modal-frame {
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  border-radius: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--ui-text) 16%, transparent);
+  background: color-mix(in srgb, var(--ui-bg) 78%, transparent);
+}
+[data-style="glass"] .modal-chrome {
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-text) 10%, transparent);
+  background: color-mix(in srgb, var(--ui-text) 4%, transparent);
+}
+[data-style="glass"] .toast-item {
+  border-radius: 999px;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--ui-text) 16%, transparent);
+}
+[data-style="glass"] .clip-pebble {
+  border-radius: 1.35rem;
+}
+
+/* ── 5. TERMINAL — CRT shell, monospace total, bordes 1px rectos, scanlines ── */
+[data-style="terminal"] {
+  font-family: var(--ui-font-body);
+}
+[data-style="terminal"] body {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ui-accent) 5%, transparent) 0px,
+      color-mix(in srgb, var(--ui-accent) 5%, transparent) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+[data-style="terminal"] .surface-card {
+  border-radius: 0;
+  border: 1px solid var(--ui-border);
+  box-shadow: none;
+  background: var(--ui-surface);
+}
+[data-style="terminal"] .surface-card:hover {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-accent) 25%, transparent);
+}
+[data-style="terminal"] .app-shell-header {
+  border: 1px solid var(--ui-accent);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--ui-surface);
+}
+[data-style="terminal"] .style-badge {
+  border: 1px solid var(--ui-accent);
+  background: color-mix(in srgb, var(--ui-accent) 12%, transparent);
+  color: var(--ui-accent);
+  border-radius: 0;
+  font-family: var(--ui-font-body);
+}
+[data-style="terminal"] .kpi-tile {
+  border-radius: 0;
+  border: 1px dashed var(--ui-border);
+  box-shadow: none;
+  align-items: flex-start;
+}
+[data-style="terminal"] .kpi-tile .metric-number::before {
+  content: "> ";
+  color: var(--ui-accent);
+  opacity: 0.7;
+  font-size: 0.65em;
+}
+[data-style="terminal"] .btn-clay,
+[data-style="terminal"] button[data-ui-btn] {
+  border-radius: 0;
+  border: 1px solid var(--ui-accent);
+  box-shadow: none;
+  background: transparent;
+  color: var(--ui-accent);
+  font-family: var(--ui-font-body);
+}
+[data-style="terminal"] .btn-clay:hover,
+[data-style="terminal"] button[data-ui-btn]:hover {
+  transform: none;
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+[data-style="terminal"] input[data-ui-input] {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--ui-accent);
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--ui-font-body);
+}
+[data-style="terminal"] .modal-frame {
+  border-radius: 0;
+  border: 1px solid var(--ui-accent);
+  box-shadow: 0 0 0 1px var(--ui-bg), 0 0 32px color-mix(in srgb, var(--ui-accent) 18%, transparent);
+}
+[data-style="terminal"] .modal-chrome {
+  background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-surface));
+  border-bottom: 1px solid var(--ui-accent);
+  color: var(--ui-accent);
+}
+[data-style="terminal"] .toast-item {
+  border-radius: 0;
+  border: 1px solid var(--ui-accent);
+  background: var(--ui-bg);
+  color: var(--ui-accent);
+  box-shadow: none;
+  font-family: var(--ui-font-body);
+}
+[data-style="terminal"] .clip-pebble {
+  border-radius: 0;
+}
+
+@keyframes term-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.2; }
+}
+[data-style="terminal"] .terminal-cursor {
+  animation: term-blink 1s steps(1) infinite;
+}
+
+/* ── 6. LOFI — Papel kraft analógico, sellos, cinta adhesiva, leve rotación ── */
+[data-style="lofi"] .surface-card {
+  border-radius: 6px;
+  border: 1px solid var(--ui-border);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 23px,
+      color-mix(in srgb, var(--ui-text) 3.5%, transparent) 23px,
+      color-mix(in srgb, var(--ui-text) 3.5%, transparent) 24px
+    );
+}
+[data-style="lofi"] .app-shell-header {
+  border-radius: 6px;
+  position: relative;
+}
+[data-style="lofi"] .app-shell-header::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 28px;
+  width: 84px;
+  height: 20px;
+  background: color-mix(in srgb, var(--ui-accent) 34%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--ui-accent) 45%, transparent);
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+[data-style="lofi"] .style-badge {
+  font-family: var(--ui-font-accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--ui-accent) 18%, transparent);
+  color: var(--ui-accent);
+  border: 1px dashed var(--ui-accent);
+  border-radius: 4px;
+  transform: rotate(1.5deg);
+}
+[data-style="lofi"] .kpi-tile:nth-child(odd) {
+  transform: rotate(-0.6deg);
+}
+[data-style="lofi"] .kpi-tile:nth-child(even) {
+  transform: rotate(0.6deg);
+}
+[data-style="lofi"] .kpi-tile:hover {
+  transform: rotate(0deg) translateY(-2px);
+}
+[data-style="lofi"] .modal-frame {
+  border-radius: 6px;
+  border: 1px solid var(--ui-border);
+  box-shadow: 0 18px 42px rgb(0 0 0 / 0.25);
+}
+[data-style="lofi"] .modal-chrome {
+  font-family: var(--ui-font-accent);
+  font-size: 1rem;
+  border-bottom: 1px dashed var(--ui-border);
+  background: color-mix(in srgb, var(--ui-accent) 10%, transparent);
+}
+[data-style="lofi"] .toast-item {
+  border-radius: 6px;
+  border: 1px dashed var(--ui-accent);
+  transform: rotate(-0.8deg);
+}
+[data-style="lofi"] .clip-pebble {
+  border-radius: 6px;
+}
+
+/* ── 7. NORDIC — Calma escandinava, mucho aire, plano limpio ── */
+[data-style="nordic"] .surface-card {
+  border-radius: 1rem;
+  border: 1px solid var(--ui-border);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ui-text) 4%, transparent);
+}
+[data-style="nordic"] .surface-card:hover {
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-text) 6%, transparent);
+}
+[data-style="nordic"] .app-shell-header {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ui-border);
+  border-radius: 0;
+  box-shadow: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+[data-style="nordic"] .kpi-tile {
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-accent);
+  border-radius: 0.75rem;
+  align-items: flex-start;
+  padding-left: 1.5rem;
+}
+[data-style="nordic"] .style-badge {
+  border-radius: 999px;
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+  border: none;
+}
+[data-style="nordic"] .modal-frame {
+  border-radius: 1.25rem;
+  border: 1px solid var(--ui-border);
+}
+[data-style="nordic"] .toast-item {
+  border-radius: 999px;
+  border: 1px solid var(--ui-border);
+}
+[data-style="nordic"] .clip-pebble {
+  border-radius: 1rem;
+}
+
+/* ── 8. BLUEPRINT — Plano de ingeniería CAD, grillas, bordes dashed, cotas ── */
+[data-style="blueprint"] body {
+  background-size: 24px 24px;
+}
+[data-style="blueprint"] .surface-card {
+  border-radius: 2px;
+  border: 1px dashed color-mix(in srgb, var(--ui-accent) 48%, var(--ui-border));
+  box-shadow: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ui-accent) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ui-accent) 6%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+[data-style="blueprint"] .surface-card:hover {
+  border-color: var(--ui-accent);
+  box-shadow: none;
+}
+[data-style="blueprint"] .app-shell-header {
+  border: 1px solid var(--ui-accent);
+  border-radius: 2px;
+  box-shadow: none;
+}
+[data-style="blueprint"] .style-badge {
+  border: 1px dashed var(--ui-accent-2);
+  color: var(--ui-accent-2);
+  background: color-mix(in srgb, var(--ui-accent-2) 10%, transparent);
+  border-radius: 0;
+  font-family: var(--ui-font-display);
+}
+[data-style="blueprint"] .kpi-tile {
+  border-radius: 2px;
+  border: 1px dashed color-mix(in srgb, var(--ui-accent) 55%, var(--ui-border));
+  align-items: flex-start;
+  position: relative;
+}
+[data-style="blueprint"] .kpi-tile::after {
+  content: "+";
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-family: var(--ui-font-display);
+  font-size: 0.7rem;
+  color: var(--ui-accent);
+  opacity: 0.65;
+}
+[data-style="blueprint"] .btn-clay,
+[data-style="blueprint"] button[data-ui-btn] {
+  border-radius: 2px;
+  border: 1px solid var(--ui-accent);
+  box-shadow: none;
+  background: color-mix(in srgb, var(--ui-accent) 12%, transparent);
+  color: var(--ui-accent);
+  font-family: var(--ui-font-display);
+  text-transform: uppercase;
+  font-size: 0.8em;
+}
+[data-style="blueprint"] input[data-ui-input] {
+  border-radius: 2px;
+  border: 1px dashed var(--ui-accent);
+  font-family: var(--ui-font-display);
+}
+[data-style="blueprint"] .modal-frame {
+  border-radius: 2px;
+  border: 1px solid var(--ui-accent);
+  box-shadow: none;
+}
+[data-style="blueprint"] .modal-chrome {
+  background: color-mix(in srgb, var(--ui-accent) 12%, var(--ui-surface));
+  border-bottom: 1px dashed var(--ui-accent);
+  font-family: var(--ui-font-display);
+  color: var(--ui-accent);
+}
+[data-style="blueprint"] .toast-item {
+  border-radius: 2px;
+  border: 1px dashed var(--ui-accent);
+  font-family: var(--ui-font-display);
+}
+[data-style="blueprint"] .clip-pebble {
+  border-radius: 2px;
+}
+
+/* ── 9. POP — Candy rounded, botones gordos 3D, píldoras alegres ── */
+[data-style="pop"] .surface-card {
+  border-radius: 1.75rem;
+  border: 2px solid var(--ui-border);
+}
+[data-style="pop"] .app-shell-header {
+  border-radius: 2.25rem;
+  border: 2px solid var(--ui-accent-2);
+}
+[data-style="pop"] .style-badge {
+  border-radius: 999px;
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  font-weight: 700;
+  border: 2px solid transparent;
+}
+[data-style="pop"] .kpi-tile {
+  border-radius: 2rem;
+  border: 2px solid var(--ui-border);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--ui-accent-2) 45%, transparent);
+}
+[data-style="pop"] .kpi-tile:nth-child(2) {
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--ui-accent) 45%, transparent);
+}
+[data-style="pop"] .kpi-tile:nth-child(3) {
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--ui-info) 45%, transparent);
+}
+[data-style="pop"] .kpi-tile:nth-child(4) {
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--ui-success) 45%, transparent);
+}
+[data-style="pop"] .btn-clay,
+[data-style="pop"] button[data-ui-btn] {
+  border-radius: 999px;
+  border: 2px solid var(--ui-accent);
+  font-weight: 700;
+}
+[data-style="pop"] input[data-ui-input] {
+  border-radius: 999px;
+  border: 2px solid var(--ui-border);
+}
+[data-style="pop"] .modal-frame {
+  border-radius: 2.25rem;
+  border: 3px solid var(--ui-accent-2);
+  box-shadow: 0 12px 0 color-mix(in srgb, var(--ui-accent-2) 35%, transparent);
+}
+[data-style="pop"] .modal-chrome {
+  background: color-mix(in srgb, var(--ui-accent) 16%, transparent);
+  border-bottom: 2px solid var(--ui-border);
+}
+[data-style="pop"] .toast-item {
+  border-radius: 999px;
+  border: 2px solid var(--ui-accent);
+}
+[data-style="pop"] .clip-pebble {
+  border-radius: 1.75rem;
+}
+
+/* ── 10. NOIR — Lujo monocromo ejecutivo, hairlines dorados, serif dramático ── */
+[data-style="noir"] .surface-card {
+  border-radius: 4px;
+  border: 1px solid var(--ui-border);
+  box-shadow: none;
+}
+[data-style="noir"] .surface-card:hover {
+  border-color: color-mix(in srgb, var(--ui-accent) 45%, var(--ui-border));
+  box-shadow: none;
+}
+[data-style="noir"] .app-shell-header {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--ui-accent);
+  border-bottom: 1px solid var(--ui-border);
+  border-radius: 0;
+  box-shadow: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+[data-style="noir"] .style-badge {
+  border: 1px solid var(--ui-accent);
+  color: var(--ui-accent);
+  background: transparent;
+  border-radius: 0;
+  letter-spacing: 0.2em;
+  font-size: 0.62rem;
+}
+[data-style="noir"] .kpi-tile {
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid var(--ui-border);
+  background: transparent;
+  box-shadow: none;
+  padding-top: 1.75rem;
+}
+[data-style="noir"] .kpi-tile:hover {
+  border-top-color: var(--ui-accent);
+}
+[data-style="noir"] .kpi-tile .metric-number {
+  font-family: var(--ui-font-display);
+  font-size: 3.1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+[data-style="noir"] .btn-clay,
+[data-style="noir"] button[data-ui-btn] {
+  border-radius: 0;
+  border: 1px solid var(--ui-accent);
+  background: transparent;
+  color: var(--ui-accent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  box-shadow: none;
+}
+[data-style="noir"] .btn-clay:hover {
+  transform: none;
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+[data-style="noir"] input[data-ui-input] {
+  border-radius: 0;
+  border: 1px solid var(--ui-border);
+  background: transparent;
+}
+[data-style="noir"] .modal-frame {
+  border-radius: 2px;
+  border: 1px solid var(--ui-accent);
+  box-shadow: 0 32px 80px rgb(0 0 0 / 0.7);
+}
+[data-style="noir"] .modal-chrome {
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-accent) 40%, transparent);
+  letter-spacing: 0.24em;
+  color: var(--ui-accent);
+  background: transparent;
+}
+[data-style="noir"] .toast-item {
+  border-radius: 0;
+  border: 1px solid var(--ui-accent);
+  background: var(--ui-bg);
+  color: var(--ui-accent);
+  letter-spacing: 0.06em;
+}
+[data-style="noir"] .clip-pebble {
+  border-radius: 4px;
+}
+
+/* ── 11. SYNTH — Arcade neon, grilla perspectiva, bordes luminosos HUD ── */
+[data-style="synth"] body {
+  background-size: 40px 40px, 40px 40px, 100% 100%;
+}
+[data-style="synth"] .surface-card {
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 48%, var(--ui-border));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--ui-accent) 16%, transparent), inset 0 1px 0 color-mix(in srgb, var(--ui-cyan, var(--ui-info)) 22%, transparent);
+}
+[data-style="synth"] .surface-card:hover {
+  border-color: var(--ui-accent-2);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--ui-accent-2) 26%, transparent);
+}
+[data-style="synth"] .app-shell-header {
+  border: 1px solid var(--ui-cyan, var(--ui-info));
+  border-radius: 0.875rem;
+  box-shadow: 0 0 26px color-mix(in srgb, var(--ui-cyan, var(--ui-info)) 18%, transparent);
+}
+[data-style="synth"] .style-badge {
+  background: linear-gradient(135deg, var(--ui-accent), var(--ui-accent-2));
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-family: var(--ui-font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+}
+[data-style="synth"] .kpi-tile {
+  border-radius: 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--ui-cyan, var(--ui-info)) 45%, var(--ui-border));
+  border-bottom: 3px solid var(--ui-accent-2);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-accent) 18%, transparent);
+}
+[data-style="synth"] .kpi-tile .metric-number {
+  font-family: var(--ui-font-display);
+  letter-spacing: 0.04em;
+  color: var(--ui-cyan, var(--ui-info));
+  text-shadow: 0 0 18px color-mix(in srgb, var(--ui-cyan, var(--ui-info)) 45%, transparent);
+}
+[data-style="synth"] .btn-clay,
+[data-style="synth"] button[data-ui-btn] {
+  border-radius: 0.375rem;
+  border: 1px solid var(--ui-cyan, var(--ui-info));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ui-accent) 28%, transparent), color-mix(in srgb, var(--ui-accent-2) 22%, transparent));
+  color: var(--ui-text);
+  font-family: var(--ui-font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-style="synth"] input[data-ui-input] {
+  border-radius: 0.25rem;
+  border: none;
+  border-bottom: 2px solid var(--ui-cyan, var(--ui-info));
+  background: color-mix(in srgb, var(--ui-surface-2) 70%, transparent);
+}
+[data-style="synth"] .modal-frame {
+  border-radius: 0.75rem;
+  border: 1px solid var(--ui-cyan, var(--ui-info));
+  box-shadow: 0 0 40px color-mix(in srgb, var(--ui-accent) 32%, transparent);
+}
+[data-style="synth"] .modal-chrome {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ui-accent) 22%, transparent), color-mix(in srgb, var(--ui-accent-2) 22%, transparent));
+  border-bottom: 1px solid var(--ui-cyan, var(--ui-info));
+  font-family: var(--ui-font-display);
+  color: var(--ui-cyan, var(--ui-info));
+}
+[data-style="synth"] .toast-item {
+  border-radius: 0.375rem;
+  border: 1px solid var(--ui-accent-2);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--ui-accent-2) 32%, transparent);
+  font-family: var(--ui-font-display);
+}
+[data-style="synth"] .clip-pebble {
+  border-radius: 0.75rem;
+}
+
+/* ── Reduced motion global para nuevos efectos ── */
+@media (prefers-reduced-motion: reduce) {
+  [data-style="terminal"] .terminal-cursor {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}

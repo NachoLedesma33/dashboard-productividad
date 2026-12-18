@@ -21,7 +21,9 @@
   --ui-danger: #c97070;
   --ui-info: #9db4c8;
   --ui-on-accent: #181512;
-  --ui-font-display: "Newsreader", Georgia, serif;
+  --ui-font-body: "Inter", system-ui, sans-serif;
+  --ui-font-display: "Fraunces", "Newsreader", Georgia, serif;
+  --ui-font-accent: "Caveat", cursive;
   --ui-radius: 0.75rem;
   --ui-radius-card: 0.875rem;
   --ui-radius-lg: 1rem;

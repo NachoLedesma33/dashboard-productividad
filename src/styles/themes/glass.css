@@ -1,62 +1,110 @@
-/* Glass corporativa — tokens semánticos light/dark */
+/* Glass Black Pro — Glassmorphism negro ejecutivo / Obsidian frosted */
 
 [data-style="glass"] {
-  --ui-bg: #0b1020;
-  --ui-bg-alt: #101830;
-  --ui-surface: rgb(20 28 50 / 0.62);
-  --ui-surface-2: rgb(30 40 70 / 0.7);
-  --ui-border: rgb(255 255 255 / 0.12);
-  --ui-text: #eaf0ff;
-  --ui-text-2: #c3cfe8;
-  --ui-text-muted: #8fa2c8;
-  --ui-accent: #818cf8;
-  --ui-accent-hover: #a5b4fc;
-  --ui-accent-2: #34d399;
-  --ui-accent-soft: rgb(129 140 248 / 0.18);
-  --ui-priority-high: #f472b6;
-  --ui-priority-medium: #22d3ee;
+  --ui-bg: #050507;
+  --ui-bg-alt: #090a0f;
+  --ui-surface: rgb(255 255 255 / 0.045);
+  --ui-surface-2: rgb(255 255 255 / 0.075);
+  --ui-border: rgb(255 255 255 / 0.11);
+  --ui-text: #f5f7fa;
+  --ui-text-2: #b9c0cc;
+  --ui-text-muted: #848d9e;
+  --ui-accent: #e5e9f0;
+  --ui-accent-hover: #ffffff;
+  --ui-accent-2: #60a5fa;
+  --ui-accent-soft: rgb(255 255 255 / 0.09);
+  --ui-priority-high: #fb7185;
+  --ui-priority-medium: #60a5fa;
   --ui-priority-low: #34d399;
   --ui-success: #34d399;
   --ui-warning: #fbbf24;
   --ui-danger: #fb7185;
   --ui-info: #38bdf8;
-  --ui-on-accent: #0b1020;
-  --ui-radius: 1.125rem;
+  --ui-on-accent: #050507;
+  --ui-button: rgb(255 255 255 / 0.1);
+  --ui-button-text: #f5f7fa;
+  --ui-priority-high-bg: rgb(251 113 133 / 0.14);
+  --ui-priority-medium-bg: rgb(96 165 250 / 0.14);
+  --ui-priority-low-bg: rgb(52 211 153 / 0.14);
+  --ui-priority-high-text: #fda4af;
+  --ui-priority-medium-text: #93c5fd;
+  --ui-priority-low-text: #6ee7b7;
+  --ui-toast: rgb(16 18 24 / 0.85);
+  --ui-font-body: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --ui-font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --ui-radius: 0.875rem;
   --ui-radius-card: 1.25rem;
   --ui-radius-lg: 1.5rem;
-  --ui-card-border: 1px solid var(--ui-border);
-  --ui-backdrop: blur(18px);
-  --ui-card-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
-  --ui-card-shadow-hover: 0 18px 52px rgb(0 0 0 / 0.42);
-  --ui-button-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
-  --ui-button-shadow-hover: 0 8px 24px rgb(0 0 0 / 0.35);
-  --ui-bg-image: radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--ui-accent) 25%, transparent), transparent 45%), radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--ui-accent-2) 22%, transparent), transparent 45%);
+  --ui-card-border: 1px solid rgb(255 255 255 / 0.11);
+  --ui-backdrop: blur(26px) saturate(165%);
+  --ui-card-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 -1px 0 rgb(255 255 255 / 0.03),
+    0 24px 60px rgb(0 0 0 / 0.65);
+  --ui-card-shadow-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    inset 0 -1px 0 rgb(255 255 255 / 0.05),
+    0 28px 72px rgb(0 0 0 / 0.78),
+    0 0 36px rgb(96 165 250 / 0.08);
+  --ui-button-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 8px 24px rgb(0 0 0 / 0.45);
+  --ui-button-shadow-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 12px 30px rgb(0 0 0 / 0.55);
+  --ui-heat-0: rgb(255 255 255 / 0.045);
+  --ui-heat-1: rgb(96 165 250 / 0.24);
+  --ui-heat-2: rgb(96 165 250 / 0.44);
+  --ui-heat-3: rgb(52 211 153 / 0.62);
+  --ui-heat-4: rgb(229 233 240 / 0.92);
+  --ui-bg-image:
+    radial-gradient(ellipse 65% 45% at 12% 8%, rgb(99 102 241 / 0.16), transparent 58%),
+    radial-gradient(ellipse 55% 40% at 88% 14%, rgb(56 189 248 / 0.11), transparent 55%),
+    radial-gradient(ellipse 50% 45% at 50% 96%, rgb(16 185 129 / 0.09), transparent 60%),
+    linear-gradient(180deg, #07080d 0%, #050507 52%, #040406 100%);
   --ui-motion: cubic-bezier(0.16, 1, 0.3, 1);
-  --ui-duration: 0.26s;
-  --ui-duration-card: 0.26s;
+  --ui-duration: 0.24s;
+  --ui-duration-card: 0.28s;
 }
 
 [data-style="glass"][data-theme="light"] {
-  --ui-bg: #eef2ff;
-  --ui-bg-alt: #e0e7ff;
-  --ui-surface: rgb(255 255 255 / 0.72);
-  --ui-surface-2: rgb(241 245 255 / 0.8);
-  --ui-border: rgb(255 255 255 / 0.65);
-  --ui-text: #172033;
-  --ui-text-2: #3d4a68;
+  --ui-bg: #eef2f9;
+  --ui-bg-alt: #e4eaf4;
+  --ui-surface: rgb(255 255 255 / 0.62);
+  --ui-surface-2: rgb(255 255 255 / 0.78);
+  --ui-border: rgb(15 23 42 / 0.1);
+  --ui-text: #0f172a;
+  --ui-text-2: #334155;
   --ui-text-muted: #64748b;
-  --ui-accent: #6366f1;
-  --ui-accent-hover: #4f46e5;
-  --ui-accent-2: #0891b2;
-  --ui-accent-soft: rgb(99 102 241 / 0.14);
+  --ui-accent: #0f172a;
+  --ui-accent-hover: #1e293b;
+  --ui-accent-2: #2563eb;
+  --ui-accent-soft: rgb(15 23 42 / 0.07);
   --ui-priority-high: #e11d48;
-  --ui-priority-medium: #0891b2;
+  --ui-priority-medium: #2563eb;
   --ui-priority-low: #059669;
-  --ui-success: #10b981;
+  --ui-success: #059669;
   --ui-warning: #d97706;
   --ui-danger: #e11d48;
   --ui-info: #0284c7;
   --ui-on-accent: #ffffff;
-  --ui-card-shadow: 0 12px 40px rgb(30 41 90 / 0.12);
-  --ui-card-shadow-hover: 0 18px 52px rgb(30 41 90 / 0.18);
+  --ui-button: rgb(255 255 255 / 0.85);
+  --ui-button-text: #0f172a;
+  --ui-toast: rgb(255 255 255 / 0.88);
+  --ui-card-border: 1px solid rgb(255 255 255 / 0.82);
+  --ui-card-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 18px 46px rgb(15 23 42 / 0.09);
+  --ui-card-shadow-hover:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    0 24px 58px rgb(15 23 42 / 0.14);
+  --ui-heat-0: rgb(15 23 42 / 0.06);
+  --ui-heat-1: rgb(37 99 235 / 0.22);
+  --ui-heat-2: rgb(37 99 235 / 0.42);
+  --ui-heat-3: rgb(5 150 105 / 0.62);
+  --ui-heat-4: rgb(15 23 42 / 0.88);
+  --ui-bg-image:
+    radial-gradient(ellipse 65% 45% at 15% 10%, rgb(59 130 246 / 0.14), transparent 55%),
+    radial-gradient(ellipse 55% 45% at 88% 82%, rgb(16 185 129 / 0.12), transparent 58%),
+    linear-gradient(180deg, #f3f6fc 0%, #eaf0f8 100%);
 }

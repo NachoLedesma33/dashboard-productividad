@@ -49,17 +49,22 @@ export const useTaskStore = create<TaskState>()(devLogger((set, get) => ({
       const todayKey = formatDateKey(today);
       const todayDay = today.getDay();
 
-      // Backfill: ensure every completed task with a completedAt has a completionLog entry
+      // Backfill: ensure every completed task with a completedAt has a completionLog entry (parallelized)
       const existingEntries = new Set(completionLog.map(e => `${e.taskId}:${e.dateKey}`));
+      const backfillOps: Promise<unknown>[] = [];
       for (const task of tasks) {
         if (!task.completed || !task.completedAt) continue;
-        const taskDayKey = formatDateKey(new Date(task.completedAt));
+        const completedDate = new Date(task.completedAt);
+        const taskDayKey = formatDateKey(completedDate);
         const key = `${task.id}:${taskDayKey}`;
         if (!existingEntries.has(key)) {
-          await addCompletionLog(task.id, new Date(task.completedAt));
+          backfillOps.push(addCompletionLog(task.id, completedDate));
           completionLog.push({ id: Date.now() + Math.random(), taskId: task.id, dateKey: taskDayKey, createdAt: new Date() });
           existingEntries.add(key);
         }
+      }
+      if (backfillOps.length > 0) {
+        await Promise.all(backfillOps);
       }
 
       // Sync completionLog → localStorage daily counter (survives DB resets)
@@ -103,17 +108,20 @@ export const useTaskStore = create<TaskState>()(devLogger((set, get) => ({
         }
       }
 
-      if (toDelete.length > 0) {
-        await Promise.all(toDelete.map((id) => deleteTask(id)));
-      }
-      if (toUncheck.length > 0) {
-        await Promise.all(toUncheck.map((id) => updateTask(id, { completed: false, completedAt: null })));
+      const toDeleteSet = new Set(toDelete);
+      const toUncheckSet = new Set(toUncheck);
+      const parallelWrites: Promise<unknown>[] = [];
+      for (const id of toDeleteSet) parallelWrites.push(deleteTask(id));
+      for (const id of toUncheckSet) parallelWrites.push(updateTask(id, { completed: false, completedAt: null }));
+      if (parallelWrites.length > 0) {
+        await Promise.all(parallelWrites);
       }
 
-      const filteredTasks = tasks.filter((t) => !toDelete.includes(t.id));
-      const mappedTasks = filteredTasks.map((t) =>
-        toUncheck.includes(t.id) ? { ...t, completed: false, completedAt: null } : t
-      );
+      const mappedTasks: Task[] = [];
+      for (const t of tasks) {
+        if (toDeleteSet.has(t.id)) continue;
+        mappedTasks.push(toUncheckSet.has(t.id) ? { ...t, completed: false, completedAt: null } : t);
+      }
 
       set({ tasks: mappedTasks, completionLog, isLoading: false });
     } catch (error) {

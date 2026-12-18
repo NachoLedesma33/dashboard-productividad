@@ -21,7 +21,9 @@
   --ui-danger: #c97f7f;
   --ui-info: #9db4c8;
   --ui-on-accent: #111210;
+  --ui-font-body: "Inter", system-ui, sans-serif;
   --ui-font-display: "Newsreader", Georgia, serif;
+  --ui-font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --ui-radius: 0.25rem;
   --ui-radius-card: 0.375rem;
   --ui-radius-lg: 0.5rem;

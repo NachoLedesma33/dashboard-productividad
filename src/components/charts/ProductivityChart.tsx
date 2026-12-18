@@ -1,6 +1,8 @@
+import { memo, useMemo } from 'react';
 import {
   BarChart,
   Bar,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
@@ -11,6 +13,7 @@ import {
   subDays,
 } from 'date-fns';
 import type { CompletionLogEntry } from '@/types';
+import { useAppearance } from '@/hooks/useAppearance';
 import { Button } from '@/components/ui/button';
 
 const SHORT_DAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -29,6 +32,11 @@ interface ChartData {
 }
 
 function generateChartData(completionLog: CompletionLogEntry[]): ChartData[] {
+  const counts = new Map<string, number>();
+  for (const entry of completionLog) {
+    counts.set(entry.dateKey, (counts.get(entry.dateKey) ?? 0) + 1);
+  }
+
   const today = new Date();
   const data: ChartData[] = [];
 
@@ -36,13 +44,9 @@ function generateChartData(completionLog: CompletionLogEntry[]): ChartData[] {
     const date = subDays(today, i);
     const dateKey = format(date, 'yyyy-MM-dd');
 
-    const completedCount = completionLog.filter(
-      (entry) => entry.dateKey === dateKey
-    ).length;
-
     data.push({
       day: SHORT_DAYS[date.getDay()],
-      count: completedCount,
+      count: counts.get(dateKey) ?? 0,
       date: `${String(date.getDate()).padStart(2, '0')} ${SHORT_MONTHS[date.getMonth()]} ${date.getFullYear()}`,
     });
   }
@@ -65,9 +69,26 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Array<
   );
 }
 
-export function ProductivityChart({ completionLog, totalTasks, onLoadDemo }: ProductivityChartProps) {
-  const chartData = generateChartData(completionLog);
-  const totalCompleted = chartData.reduce((acc, d) => acc + d.count, 0);
+export const ProductivityChart = memo(function ProductivityChart({ completionLog, totalTasks, onLoadDemo }: ProductivityChartProps) {
+  const { style } = useAppearance();
+  const chartData = useMemo(() => generateChartData(completionLog), [completionLog]);
+  const totalCompleted = useMemo(() => chartData.reduce((acc, d) => acc + d.count, 0), [chartData]);
+
+  const barRadius: [number, number, number, number] =
+    style === 'brutal' || style === 'terminal' || style === 'blueprint' || style === 'noir' || style === 'editorial'
+      ? [0, 0, 0, 0]
+      : style === 'pop'
+        ? [16, 16, 6, 6]
+        : [8, 8, 0, 0];
+
+  const barStroke =
+    style === 'brutal'
+      ? 'var(--ui-border)'
+      : style === 'blueprint' || style === 'synth'
+        ? 'var(--ui-accent)'
+        : undefined;
+
+  const showGrid = style === 'blueprint' || style === 'editorial' || style === 'terminal' || style === 'synth' || style === 'glass';
 
   if (totalTasks === 0 && totalCompleted === 0) {
     return (
@@ -99,12 +120,20 @@ export function ProductivityChart({ completionLog, totalTasks, onLoadDemo }: Pro
           <defs>
             <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--ui-accent)" />
-              <stop offset="100%" stopColor="var(--ui-accent-2)" stopOpacity={0.3} />
+              <stop offset="100%" stopColor={style === 'noir' ? 'var(--ui-surface-2)' : 'var(--ui-accent-2)'} stopOpacity={style === 'brutal' || style === 'terminal' ? 1 : 0.35} />
             </linearGradient>
           </defs>
+          {showGrid && (
+            <CartesianGrid
+              strokeDasharray={style === 'blueprint' || style === 'terminal' ? '3 3' : '2 4'}
+              vertical={style === 'blueprint'}
+              stroke="var(--ui-border)"
+              opacity={0.55}
+            />
+          )}
           <XAxis
             dataKey="day"
-            tick={{ fill: 'var(--ui-text-muted)', fontSize: 13 }}
+            tick={{ fill: 'var(--ui-text-muted)', fontSize: 12 }}
             axisLine={{ stroke: 'var(--ui-border)' }}
             tickLine={false}
             dy={10}
@@ -112,7 +141,7 @@ export function ProductivityChart({ completionLog, totalTasks, onLoadDemo }: Pro
           <YAxis
             allowDecimals={false}
             domain={[0, Math.max(totalTasks, 1)]}
-            tick={{ fill: 'var(--ui-text-muted)', fontSize: 13 }}
+            tick={{ fill: 'var(--ui-text-muted)', fontSize: 12 }}
             axisLine={{ stroke: 'var(--ui-border)' }}
             tickLine={false}
             dx={-10}
@@ -120,12 +149,14 @@ export function ProductivityChart({ completionLog, totalTasks, onLoadDemo }: Pro
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--ui-accent-soft)' }} />
           <Bar
             dataKey="count"
-            fill="url(#barGradient)"
-            radius={[8, 8, 0, 0]}
+            fill={style === 'brutal' ? 'var(--ui-accent-2)' : style === 'terminal' ? 'var(--ui-accent)' : 'url(#barGradient)'}
+            stroke={barStroke}
+            strokeWidth={style === 'brutal' ? 2 : barStroke ? 1 : 0}
+            radius={barRadius}
             name="Completadas"
           />
         </BarChart>
       </ResponsiveContainer>
     </div>
   );
-}
+});

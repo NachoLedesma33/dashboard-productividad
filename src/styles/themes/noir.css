@@ -1,11 +1,11 @@
 /* Noir ejecutivo — tokens semánticos light/dark */
 
 [data-style="noir"] {
-  --ui-bg: #0c0c0c;
-  --ui-bg-alt: #111111;
-  --ui-surface: #141414;
-  --ui-surface-2: #1c1c1c;
-  --ui-border: #2b2b2b;
+  --ui-bg: #070707;
+  --ui-bg-alt: #0c0c0c;
+  --ui-surface: #0e0e0e;
+  --ui-surface-2: #161616;
+  --ui-border: #282622;
   --ui-text: #f4f1ea;
   --ui-text-2: #c8c3b8;
   --ui-text-muted: #8f8b82;
@@ -21,7 +21,8 @@
   --ui-danger: #b87b7b;
   --ui-info: #9ca3af;
   --ui-on-accent: #0c0c0c;
-  --ui-font-display: Georgia, "Times New Roman", serif;
+  --ui-font-body: "Inter", system-ui, sans-serif;
+  --ui-font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --ui-radius: 0.5rem;
   --ui-radius-card: 0.625rem;
   --ui-radius-lg: 0.75rem;

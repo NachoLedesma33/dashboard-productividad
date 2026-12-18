@@ -10,13 +10,17 @@ import { toast } from "@/lib/toast";
 import { PlanDelDia } from "@/components/ui/PlanDelDia";
 import { NotificationSettingsDialog } from "@/components/notifications/NotificationSettings";
 import { AppearancePicker } from "@/components/ui/AppearancePicker";
-import { Sparkles, FileText } from "lucide-react";
-import { seedDatabase } from "@/utils/seedData";
+import { AppFooter } from "@/components/ui/AppFooter";
+import { StyleIcon } from "@/components/ui/StyleIcon";
+import { useAppearance } from "@/hooks/useAppearance";
+import { STYLE_DESIGN_META } from "@/lib/styleMeta";
+import { cn } from "@/lib/utils";
 import { scheduleTaskReminder, cancelTaskReminder, scheduleItemReminder, cancelItemReminder } from "@/utils/notifications/scheduler";
 import { subscribeToPush, scheduleReminder, cancelReminder } from "@/utils/notifications/pushManager";
 
 const TaskBoard = lazy(() => import("@/components/tasks/TaskBoard").then((m) => ({ default: m.TaskBoard })));
 const HabitTracker = lazy(() => import("@/components/habits/HabitTracker").then((m) => ({ default: m.HabitTracker })));
+const HabitHeatmap = lazy(() => import("@/components/habits/HabitHeatmap").then((m) => ({ default: m.HabitHeatmap })));
 const InsightsPanel = lazy(() => import("@/components/ui/InsightsPanel").then((m) => ({ default: m.InsightsPanel })));
 const ProductivityChart = lazy(() => import("@/components/charts/ProductivityChart").then((m) => ({ default: m.ProductivityChart })));
 const CalendarView = lazy(() => import("@/components/calendar/CalendarView").then((m) => ({ default: m.CalendarView })));
@@ -48,6 +52,8 @@ function TaskBoardSkeleton() {
 }
 
 function App() {
+  const { style } = useAppearance();
+  const meta = STYLE_DESIGN_META[style];
   const { settings: notifSettings, permission: notifPermission, isSupported: notifSupported, updateSettings: updateNotifSettings, enable: enableNotifications, syncReminders } = useNotifications();
 
   const {
@@ -82,10 +88,17 @@ function App() {
   );
 
   useEffect(() => {
-    import("@/db/database").then(({ purgeOldCompletionLogs }) => {
-      purgeOldCompletionLogs(7);
-    });
-    fetchTasks().then(() => {
+    const runPurge = () => {
+      import("@/db/lazyDb").then(({ getDb }) => {
+        getDb().then(({ purgeOldCompletionLogs }) => purgeOldCompletionLogs(7));
+      });
+    };
+    const idleId = typeof requestIdleCallback !== "undefined"
+      ? requestIdleCallback(runPurge, { timeout: 2500 })
+      : undefined;
+    const timeoutId = idleId === undefined ? window.setTimeout(runPurge, 1500) : undefined;
+
+    Promise.all([fetchTasks(), fetchHabits()]).then(() => {
       const store = useTaskStore.getState();
       const all = store.tasks.length;
       const done = store.tasks.filter(t => t.completed).length;
@@ -95,7 +108,11 @@ function App() {
         }
       });
     });
-    fetchHabits();
+
+    return () => {
+      if (idleId !== undefined && typeof cancelIdleCallback !== "undefined") cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+    };
   }, [fetchTasks, fetchHabits]);
 
   const [insights, setInsights] = useState<Insight[]>([]);
@@ -297,6 +314,7 @@ function App() {
   }, []);
 
   const handleLoadDemo = useCallback(async () => {
+    const { seedDatabase } = await import("@/utils/seedData");
     await seedDatabase();
     if (events.length === 0) {
       const keyFor = (offset: number) => {
@@ -338,34 +356,81 @@ function App() {
     !onboarded && !tasksLoading && !habitsLoading && totalTasks === 0 && habits.length === 0;
 
   return (
-    <div className="min-h-screen px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
+    <div className="min-h-screen px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
       <div className="max-w-[1600px] mx-auto">
-        {/* Header */}
-        <header className="mb-10 pt-8 animate-slide-in">
-          <div className="surface-card p-7 sm:p-8">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-              <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl sm:text-3xl lg:text-4xl font-bold font-display text-engraved tracking-tight">
-                    En Ritmo
+        {/* Header — chrome radical por estilo */}
+        <header className="mb-8 sm:mb-10 pt-2 sm:pt-4 animate-slide-in">
+          <div className={cn("surface-card app-shell-header p-6 sm:p-7", style === "terminal" && "pt-0 px-0 overflow-hidden")}>
+            {style === "terminal" && (
+              <div className="flex items-center justify-between px-4 py-2 border-b border-accent/50 bg-accent/10 font-mono text-[11px] text-accent">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex gap-1" aria-hidden="true">
+                    <span className="w-2.5 h-2.5 border border-accent bg-accent/40 inline-block" />
+                    <span className="w-2.5 h-2.5 border border-accent inline-block" />
+                    <span className="w-2.5 h-2.5 border border-accent inline-block" />
                   </span>
-                  <span className="hidden sm:inline-block w-px h-6 bg-border/50" aria-hidden="true"></span>
-                  <span className="text-sm font-medium text-text-secondary tracking-wide opacity-70">
-                    Productividad en calma
+                  <span>en-ritmo — bash — 120x36</span>
+                </div>
+                <span className="opacity-75">TTY0</span>
+              </div>
+            )}
+            <div className={cn(
+              "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5",
+              style === "terminal" && "p-6 sm:p-7",
+              style === "noir" && "sm:items-end",
+            )}>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className={cn(
+                    "font-bold font-display text-engraved tracking-tight leading-none",
+                    style === "noir"
+                      ? "text-3xl sm:text-4xl lg:text-5xl tracking-[0.06em] uppercase font-medium"
+                      : style === "editorial"
+                        ? "text-3xl sm:text-4xl lg:text-5xl italic font-normal"
+                        : style === "terminal"
+                          ? "text-xl sm:text-2xl font-mono text-accent"
+                          : style === "brutal"
+                            ? "text-3xl sm:text-4xl lg:text-5xl uppercase"
+                            : "text-2xl sm:text-3xl lg:text-4xl",
+                  )}>
+                    {meta.headerPrefix}En Ritmo
+                    {style === "terminal" && (
+                      <span className="terminal-cursor inline-block w-2.5 h-5 bg-accent ml-1.5 align-middle" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="style-badge px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
+                    {meta.headerBadge}
                   </span>
                 </div>
-                <p className="text-base text-text-secondary capitalize">
-                  {today}
-                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className={cn(
+                    "text-sm sm:text-base text-text-secondary capitalize",
+                    style === "terminal" && "font-mono text-xs normal-case text-accent/80",
+                    style === "blueprint" && "font-mono text-xs uppercase text-accent",
+                    style === "lofi" && "text-lg normal-case",
+                  )}
+                  style={style === "lofi" ? { fontFamily: "var(--ui-font-accent)" } : undefined}
+                  >
+                    {today}
+                  </p>
+                  <span className="hidden sm:inline-block text-border" aria-hidden="true">·</span>
+                  <span className={cn(
+                    "text-xs sm:text-sm text-text-muted",
+                    style === "terminal" && "font-mono text-xs",
+                    style === "brutal" && "font-bold tracking-wide text-text-primary",
+                  )}>
+                    {meta.tagline}
+                  </span>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   onClick={() => setPlanOpen(true)}
                   variant="default"
                   size="lg"
                   className="self-start font-semibold"
                 >
-                  <Sparkles className="w-4 h-4 mr-1.5 icon-clay" aria-hidden="true" />
+                  <StyleIcon name="sparkles" className="w-4 h-4" aria-hidden="true" />
                   Plan del día
                 </Button>
                 <Button
@@ -376,7 +441,7 @@ function App() {
                   aria-label="Descargar reporte semanal"
                   title="Descargar reporte semanal"
                 >
-                  <FileText className="icon-clay" aria-hidden="true" />
+                  <StyleIcon name="report" className="w-4 h-4" aria-hidden="true" />
                 </Button>
                 <NotificationSettingsDialog
                   settings={notifSettings}
@@ -391,7 +456,6 @@ function App() {
                   onUpdateEventReminder={handleUpdateEventReminder}
                   onUpdateHabitReminder={handleUpdateHabitReminder}
                 />
-
               </div>
             </div>
           </div>
@@ -412,7 +476,7 @@ function App() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={handleLoadDemo} size="sm" variant="default">
-                  <Sparkles className="icon-clay" aria-hidden="true" />
+                  <StyleIcon name="sparkles" className="w-3.5 h-3.5" aria-hidden="true" />
                   Cargar ejemplo
                 </Button>
                 <Button onClick={dismissOnboarding} size="sm" variant="outline">
@@ -423,42 +487,35 @@ function App() {
           </section>
         )}
 
-        {/* Metrics — piedras ovaladas */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10 animate-slide-in"
+        {/* Metrics — geometría única por estilo */}
+        <div
+          className="kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10 animate-slide-in"
           style={{ animationDelay: "0.05s" }}
         >
-          <div className="flex flex-col items-center py-6 px-4 surface-card clip-pebble">
-            <p className="metric-number text-3xl font-bold font-display text-engraved leading-none mb-1">
-              {totalTasks}
-            </p>
-            <p className="text-xs text-text-secondary font-medium text-center">
-              Tareas totales
-            </p>
-          </div>
-          <div className="flex flex-col items-center py-6 px-4 surface-card clip-pebble">
-            <p className="metric-number text-3xl font-bold font-display text-engraved leading-none mb-1">
-              {completedToday}
-            </p>
-            <p className="text-xs text-text-secondary font-medium text-center">
-              Completadas hoy
-            </p>
-          </div>
-          <div className="flex flex-col items-center py-6 px-4 surface-card clip-pebble">
-            <p className="metric-number text-3xl font-bold font-display text-engraved leading-none mb-1">
-              {rate}%
-            </p>
-            <p className="text-xs text-text-secondary font-medium text-center">
-              Tasa de completado
-            </p>
-          </div>
-          <div className="flex flex-col items-center py-6 px-4 surface-card clip-pebble">
-            <p className="metric-number text-3xl font-bold font-display text-engraved leading-none mb-1">
-              {bestStreak}
-            </p>
-            <p className="text-xs text-text-secondary font-medium text-center">
-              Mejor racha
-            </p>
-          </div>
+          {[
+            { value: totalTasks, label: "Tareas totales", code: "KPI-01" },
+            { value: completedToday, label: "Completadas hoy", code: "KPI-02" },
+            { value: `${rate}%`, label: "Tasa de completado", code: "KPI-03" },
+            { value: bestStreak, label: "Mejor racha", code: "KPI-04" },
+          ].map((kpi) => (
+            <div key={kpi.code} className="kpi-tile flex flex-col items-center py-5 px-4 surface-card clip-pebble transition-all duration-200">
+              {(style === "blueprint" || style === "terminal") && (
+                <span className="font-mono text-[10px] text-accent/70 mb-1 uppercase">
+                  {style === "terminal" ? `[${kpi.code}]` : kpi.code}
+                </span>
+              )}
+              <p className="metric-number text-3xl font-bold font-display text-engraved leading-none mb-1.5">
+                {kpi.value}
+              </p>
+              <p className={cn(
+                "text-xs text-text-secondary font-medium",
+                style === "noir" && "uppercase tracking-[0.14em] text-[10px]",
+                style === "brutal" && "uppercase font-bold text-text-primary",
+              )}>
+                {kpi.label}
+              </p>
+            </div>
+          ))}
         </div>
 
         {/* Plan del día dialog */}
@@ -470,15 +527,15 @@ function App() {
         />
 
         {/* Main Content */}
-        <main className="space-y-12">
-          {/* Top Row: Tasks and Habits */}
+        <main className="space-y-8 sm:space-y-10">
+          {/* Row: Tasks Kanban + Habits Checklist */}
           <div
-            className="grid grid-cols-1 xl:grid-cols-[minmax(0,2.5fr)_minmax(22rem,1fr)] gap-8 animate-slide-in"
-            style={{ animationDelay: "0.1s" }}
+            className="grid grid-cols-1 xl:grid-cols-[minmax(0,2.4fr)_minmax(22rem,1fr)] gap-6 sm:gap-8 animate-slide-in"
+            style={{ animationDelay: "0.08s" }}
           >
             {/* Task Board */}
-            <div>
-              <div className="surface-card p-5 clip-pebble">
+            <div className="min-w-0">
+              <div className="surface-card p-5 clip-pebble h-full">
                 <h2 className="sr-only">Tareas</h2>
                 <Suspense fallback={<TaskBoardSkeleton />}>
                   <TaskBoard
@@ -494,9 +551,9 @@ function App() {
               </div>
             </div>
 
-            {/* Habits Panel */}
-            <div>
-              <div className="surface-card p-5">
+            {/* Habits Checklist Panel */}
+            <div className="min-w-0">
+              <div className="surface-card p-5 h-full">
                 <Suspense fallback={<div className="flex items-center justify-center min-h-[200px]"><div className="loading-spinner" /></div>}>
                   <HabitTracker
                     habits={habits}
@@ -512,20 +569,31 @@ function App() {
             </div>
           </div>
 
+          {/* Full-width Habit Calendar (GitHub-style, anclado a HOY) */}
+          <div className="animate-slide-in" style={{ animationDelay: "0.14s" }}>
+            <Suspense fallback={<div className="surface-card flex items-center justify-center min-h-[180px]"><div className="loading-spinner" /></div>}>
+              <HabitHeatmap
+                habits={habits}
+                getTodayStatus={getTodayStatus}
+                getStreak={getStreak}
+              />
+            </Suspense>
+          </div>
+
           {/* Calendar + Insights Row */}
           <div
-            className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-8 animate-slide-in"
-            style={{ animationDelay: "0.2s" }}
+            className="cv-auto grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6 sm:gap-8 animate-slide-in"
+            style={{ animationDelay: "0.18s" }}
           >
             {/* Calendar */}
-            <div className="surface-card px-3 py-4 clip-pebble">
+            <div className="surface-card px-4 py-4 clip-pebble min-w-0">
               <Suspense fallback={<div className="flex items-center justify-center min-h-[200px]"><div className="loading-spinner" /></div>}>
                 <CalendarView />
               </Suspense>
             </div>
 
             {/* Insights */}
-            <div className="surface-card p-5">
+            <div className="surface-card p-5 min-w-0">
               <Suspense fallback={<div className="flex items-center justify-center min-h-[200px]"><div className="loading-spinner" /></div>}>
                 <InsightsPanel insights={insights} habits={habits} completionLog={completionLog} />
               </Suspense>
@@ -534,8 +602,8 @@ function App() {
 
           {/* Productivity Chart */}
           <div
-            className="animate-slide-in"
-            style={{ animationDelay: "0.25s" }}
+            className="cv-auto animate-slide-in"
+            style={{ animationDelay: "0.24s" }}
           >
             <div className="surface-card p-5">
               <Suspense fallback={<div className="flex items-center justify-center min-h-[200px]"><div className="loading-spinner" /></div>}>
@@ -549,17 +617,8 @@ function App() {
           </div>
         </main>
 
-        {/* Footer */}
-        <footer
-          className="mt-16 pt-8 animate-slide-in"
-          style={{ animationDelay: "0.35s" }}
-        >
-          <div className="surface-card p-6 text-center clip-pebble">
-            <p className="text-sm text-text-muted">
-              En Ritmo © {new Date().getFullYear()}
-            </p>
-          </div>
-        </footer>
+        {/* Footer único por estilo */}
+        <AppFooter />
       </div>
 
       <Toaster />

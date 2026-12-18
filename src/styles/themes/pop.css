@@ -21,7 +21,8 @@
   --ui-danger: #fb7185;
   --ui-info: #38bdf8;
   --ui-on-accent: #1b1020;
-  --ui-font-display: "Outfit", "Nunito", "Space Grotesk", sans-serif;
+  --ui-font-body: "Nunito", "Inter", system-ui, sans-serif;
+  --ui-font-display: "Fredoka", "Nunito", sans-serif;
   --ui-radius: 1.75rem;
   --ui-radius-card: 1.5rem;
   --ui-radius-lg: 2rem;

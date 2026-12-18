@@ -31,7 +31,9 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
-import { Circle, Eye, EyeOff, Repeat, Bell } from "lucide-react";
+import { StyleIcon } from "@/components/ui/StyleIcon";
+import { useAppearance } from "@/hooks/useAppearance";
+import { STYLE_DESIGN_META } from "@/lib/styleMeta";
 
 const DAY_LABELS = ["D", "L", "M", "M", "J", "V", "S"];
 const DAY_ABBR = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -278,7 +280,7 @@ function AddTaskInput({
               : "text-text-muted hover:text-text-secondary"
           }`}
         >
-          <Repeat className="w-3.5 h-3.5" aria-hidden="true" />
+          <StyleIcon name="repeat" className="w-3.5 h-3.5" aria-hidden="true" />
           Repetir
           {recurringDays.length > 0 && (
             <span className="text-text-secondary">
@@ -295,7 +297,7 @@ function AddTaskInput({
               : "text-text-muted hover:text-text-secondary"
           }`}
         >
-          <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+          <StyleIcon name="bell" className="w-3.5 h-3.5" aria-hidden="true" />
           Recordar
         </button>
       </div>
@@ -410,7 +412,7 @@ function EditTaskDialog({
             onClick={() => setRecurringDays([])}
             className="flex items-center gap-1.5 text-xs font-medium transition-colors text-text-secondary hover:text-text-primary"
           >
-            <Repeat className="w-3.5 h-3.5" aria-hidden="true" />
+            <StyleIcon name="repeat" className="w-3.5 h-3.5" aria-hidden="true" />
             Repetir
             {recurringDays.length > 0 && (
               <span className="text-text-secondary">
@@ -424,7 +426,7 @@ function EditTaskDialog({
         <div className="h-px bg-border" />
         <div className="space-y-2">
           <label className="flex items-center gap-1.5 text-xs font-semibold text-text-secondary">
-            <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+            <StyleIcon name="bell" className="w-3.5 h-3.5" aria-hidden="true" />
             Recordatorio
           </label>
           <input
@@ -500,6 +502,8 @@ function Column({
     [tasks, onPriorityChange, onReorder],
   );
   const [showInput, setShowInput] = useState(false);
+  const { style } = useAppearance();
+  const meta = STYLE_DESIGN_META[style];
   const cfg = columnConfig[priority];
   const { setNodeRef: setDroppableNodeRef } = useDroppable({ id: priority });
 
@@ -523,7 +527,7 @@ function Column({
             size="iconSm"
             aria-label="Agregar tarea"
           >
-            +
+            <StyleIcon name="plus" className="w-3.5 h-3.5" />
           </Button>
         </div>
       </div>
@@ -550,8 +554,8 @@ function Column({
             ))}
             {tasks.length === 0 && (
               <div className="flex flex-col items-center justify-center py-10 text-text-muted">
-                <Circle className={`w-6 h-6 mb-2 ${emptyIconColor[cfg.emptyIcon]}`} fill="currentColor" aria-hidden="true" />
-                <p className="text-xs font-medium">Sin tareas</p>
+                <StyleIcon name="circle" className={`w-6 h-6 mb-2 ${emptyIconColor[cfg.emptyIcon]}`} aria-hidden="true" />
+                <p className="text-xs font-medium">{meta.emptyTasksText}</p>
                 <Button onClick={() => setShowInput(true)} variant="ghost" size="sm" className="text-text-primary" aria-label="Crear primera tarea en esta columna">
                   Crear primera tarea
                 </Button>
@@ -673,7 +677,7 @@ export function TaskBoard({
           className="flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-lg px-2 py-1 -mx-2"
           aria-label={hideCompleted ? "Mostrar completadas" : "Ocultar completadas"}
         >
-          {hideCompleted ? <EyeOff className="w-3.5 h-3.5" aria-hidden="true" /> : <Eye className="w-3.5 h-3.5" aria-hidden="true" />}
+          {hideCompleted ? <StyleIcon name="eyeOff" className="w-3.5 h-3.5" aria-hidden="true" /> : <StyleIcon name="eye" className="w-3.5 h-3.5" aria-hidden="true" />}
           {hideCompleted ? "Mostrar completadas" : "Ocultar completadas"}
         </button>
       </div>

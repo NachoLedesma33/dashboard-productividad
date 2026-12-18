@@ -1,7 +1,7 @@
 /* Blueprint — tokens semánticos light/dark */
 
 [data-style="blueprint"] {
-  --ui-bg: #091521;
+  --ui-bg: #081421;
   --ui-bg-alt: #0d1b2a;
   --ui-surface: #0f2030;
   --ui-surface-2: #15293b;
@@ -21,6 +21,7 @@
   --ui-danger: #ff6b6b;
   --ui-info: #4cc2ff;
   --ui-on-accent: #091521;
+  --ui-font-body: "IBM Plex Mono", "Inter", ui-monospace, monospace;
   --ui-font-display: "IBM Plex Mono", ui-monospace, monospace;
   --ui-radius: 0.25rem;
   --ui-radius-card: 0.375rem;

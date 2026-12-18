@@ -20,27 +20,20 @@ function isTodayCompleted(habit: Habit): boolean {
 function calculateStreak(completionDates: Date[], current: boolean): number {
   if (completionDates.length === 0) return 0;
 
-  const sorted = [...completionDates]
-    .map((d) => {
-      const date = new Date(d);
-      date.setHours(0, 0, 0, 0);
-      return date.getTime();
-    })
-    .sort((a, b) => b - a);
+  const uniqueSet = new Set<number>();
+  for (const d of completionDates) {
+    const date = new Date(d);
+    date.setHours(0, 0, 0, 0);
+    uniqueSet.add(date.getTime());
+  }
 
   const today = getTodayStart().getTime();
-  const yesterday = today - 86400000;
-
+  let checkDate = current ? today : today - 86400000;
   let streak = 0;
-  let checkDate = current ? today : yesterday;
 
-  for (const timestamp of sorted) {
-    if (timestamp === checkDate) {
-      streak++;
-      checkDate -= 86400000;
-    } else if (timestamp < checkDate) {
-      break;
-    }
+  while (uniqueSet.has(checkDate)) {
+    streak++;
+    checkDate -= 86400000;
   }
 
   return streak;

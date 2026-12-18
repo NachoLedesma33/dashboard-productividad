@@ -1,7 +1,7 @@
 /* Synthwave — tokens semánticos light/dark */
 
 [data-style="synth"] {
-  --ui-bg: #090518;
+  --ui-bg: #080414;
   --ui-bg-alt: #10082a;
   --ui-surface: #130a2e;
   --ui-surface-2: #1d1040;
@@ -22,6 +22,7 @@
   --ui-danger: #f472b6;
   --ui-info: #22d3ee;
   --ui-on-accent: #090518;
+  --ui-font-body: "Rajdhani", "Inter", system-ui, sans-serif;
   --ui-font-display: "Orbitron", "Space Grotesk", sans-serif;
   --ui-radius: 0.5rem;
   --ui-radius-card: 0.875rem;

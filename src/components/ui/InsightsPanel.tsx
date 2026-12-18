@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import type { Insight } from '@/utils/analytics/insightsEngine';
 import type { Habit, CompletionLogEntry } from '@/types';
 import type { HabitFeedback } from '@/utils/ai/habitCoach';
 import type { WeeklyPrediction } from '@/utils/ai/productivityPredictor';
-import { Lightbulb, Brain, TrendingUp } from 'lucide-react';
+import { StyleIcon } from '@/components/ui/StyleIcon';
 
 interface InsightsPanelProps {
   insights: Insight[];
@@ -19,7 +19,7 @@ const COACH_ICONS: Record<string, string> = {
   understanding: '🤗',
 };
 
-export function InsightsPanel({ insights, habits, completionLog }: InsightsPanelProps) {
+export const InsightsPanel = memo(function InsightsPanel({ insights, habits, completionLog }: InsightsPanelProps) {
   const [coachFeedbacks, setCoachFeedbacks] = useState<HabitFeedback[]>([]);
   const [prediction, setPrediction] = useState<WeeklyPrediction | null>(null);
   const [loadingAI, setLoadingAI] = useState(true);
@@ -61,7 +61,7 @@ export function InsightsPanel({ insights, habits, completionLog }: InsightsPanel
             {insights.length + (hasCoach ? coachMessages.length : 0) + (prediction ? 1 : 0)}
           </span>
         </div>
-        <Lightbulb className="w-5 h-5 text-accent" aria-hidden="true" />
+        <StyleIcon name="lightbulb" className="w-5 h-5 text-accent" aria-hidden="true" />
       </div>
 
       {insights.length === 0 && !hasCoach && !prediction ? (
@@ -72,7 +72,7 @@ export function InsightsPanel({ insights, habits, completionLog }: InsightsPanel
             <>
               <div className="relative mb-4">
                 <div className="w-14 h-14 rounded-full border-2 border-dashed border-accent/20 animate-spin" style={{ animationDuration: '8s' }} />
-                <Lightbulb className="w-5 h-5 absolute inset-0 m-auto text-accent/30" aria-hidden="true" />
+                <StyleIcon name="lightbulb" className="w-5 h-5 absolute inset-0 m-auto text-accent/30" aria-hidden="true" />
               </div>
               <p className="text-xs font-medium text-center leading-relaxed">
                 Completa más tareas para recibir<br />recomendaciones personalizadas
@@ -99,7 +99,7 @@ export function InsightsPanel({ insights, habits, completionLog }: InsightsPanel
           {hasCoach && (
             <>
               <div className="flex items-center gap-2 mt-2 mb-1">
-                <Brain className="w-4 h-4 text-accent" aria-hidden="true" />
+                <StyleIcon name="brain" className="w-4 h-4 text-accent" aria-hidden="true" />
                 <span className="text-xs font-semibold text-text-secondary uppercase tracking-wide">Coach de hábitos</span>
               </div>
               {coachMessages.map((msg, i) => (
@@ -120,7 +120,7 @@ export function InsightsPanel({ insights, habits, completionLog }: InsightsPanel
           {prediction && (
             <>
               <div className="flex items-center gap-2 mt-2 mb-1">
-                <TrendingUp className="w-4 h-4 text-accent" aria-hidden="true" />
+                <StyleIcon name="trending" className="w-4 h-4 text-accent" aria-hidden="true" />
                 <span className="text-xs font-semibold text-text-secondary uppercase tracking-wide">Predicción semanal</span>
               </div>
               <div className="px-4 py-3 rounded-xl bg-surface-elevated/40 animate-fade-in space-y-1">
@@ -138,4 +138,4 @@ export function InsightsPanel({ insights, habits, completionLog }: InsightsPanel
       )}
     </div>
   );
-}
+});

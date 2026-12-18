@@ -1,13 +1,16 @@
-import { useState, useMemo, useEffect } from 'react';
+import { memo, useCallback, useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useCalendarStore } from '@/store/calendarStore';
 import type { CalendarEvent, CalendarEventCategory } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import { StyleIcon } from '@/components/ui/StyleIcon';
+import { useAppearance } from '@/hooks/useAppearance';
+import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 
 const WEEKDAYS = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa', 'Do'];
+const EMPTY_EVENTS: CalendarEvent[] = [];
 const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const CATS: CalendarEventCategory[] = ['tarea', 'examen', 'medico', 'reunion', 'personal', 'otro'];
 const C = {
@@ -24,38 +27,58 @@ function getFD(y: number, m: number) { const d = new Date(y, m, 1).getDay(); ret
 function isT(y: number, m: number, d: number) { const n = new Date(); return n.getFullYear() === y && n.getMonth() === m && n.getDate() === d; }
 function isP(y: number, m: number, d: number) { const dt = new Date(y, m, d); dt.setHours(23, 59, 59, 999); const t = new Date(); t.setHours(0, 0, 0, 0); return dt < t; }
 
-function DayCell({ day, year, month, events, onClick, onHoverStart, onHoverEnd }: { day: number; year: number; month: number; events: CalendarEvent[]; onClick: () => void; onHoverStart: (day: number, rect: DOMRect) => void; onHoverEnd: () => void }) {
+const DayCell = memo(function DayCell({ day, year, month, events, style, onClick, onHoverStart, onHoverEnd }: { day: number; year: number; month: number; events: CalendarEvent[]; style: string; onClick: (day: number) => void; onHoverStart: (day: number, rect: DOMRect) => void; onHoverEnd: () => void }) {
   const p = isP(year, month, day), t = isT(year, month, day);
+  const cellShape =
+    style === 'brutal'
+      ? 'rounded-none border border-[var(--ui-border)]'
+      : style === 'terminal' || style === 'blueprint' || style === 'editorial' || style === 'noir'
+        ? 'rounded-none border border-[var(--ui-border)]/70'
+        : style === 'pop'
+          ? 'rounded-2xl border border-[var(--ui-border)]'
+          : style === 'glass'
+            ? 'rounded-xl border border-white/10'
+            : 'rounded-lg';
+
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => onClick(day)}
       onMouseEnter={e => { if (events.length > 0 && !p) onHoverStart(day, e.currentTarget.getBoundingClientRect()); }}
       onMouseLeave={onHoverEnd}
       onFocus={e => { if (events.length > 0 && !p) onHoverStart(day, e.currentTarget.getBoundingClientRect()); }}
       onBlur={onHoverEnd}
       aria-current={t ? 'date' : undefined}
       aria-label={`${day} de ${MONTH_NAMES[month]} de ${year}${events.length > 0 ? `, ${events.length} ${events.length === 1 ? 'evento' : 'eventos'}` : ''}${p ? ', pasado' : ''}`}
-      className={`relative w-full h-[clamp(56px,7vw,82px)] rounded flex flex-col items-center justify-center cursor-pointer hover:bg-[var(--ui-accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${p ? 'opacity-40' : ''} ${t ? 'ring-1 ring-[var(--ui-accent)]' : ''}`}
-      style={{ background: t ? 'var(--ui-accent-soft)' : 'var(--ui-surface)' }}
+      className={cn(
+        'relative w-full h-[clamp(52px,6vw,78px)] flex flex-col items-center justify-center cursor-pointer transition-colors hover:bg-[var(--ui-accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+        cellShape,
+        p && 'opacity-40',
+        t && 'ring-2 ring-[var(--ui-accent)]',
+      )}
+      style={{ background: t ? 'var(--ui-accent-soft)' : 'var(--ui-surface-2)' }}
     >
-      <span className={`text-sm font-semibold leading-none ${p ? 'text-text-muted' : t ? 'text-accent' : 'text-text-primary'}`}>{day}</span>
+      <span className={cn(
+        'text-sm font-semibold leading-none metric-number',
+        style === 'terminal' && 'font-mono text-xs',
+        p ? 'text-text-muted' : t ? 'text-accent' : 'text-text-primary',
+      )}>{day}</span>
       {events.length > 0 && !p && (
         <div className="flex gap-0.5 mt-1">
           {events.slice(0, 3).map(e => (
-            <div key={e.id} className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: C[e.category].c }} />
+            <div key={e.id} className={cn('w-1.5 h-1.5', style === 'brutal' || style === 'terminal' || style === 'blueprint' ? 'rounded-none' : 'rounded-full')} style={{ backgroundColor: C[e.category].c }} />
           ))}
         </div>
       )}
       {p && (
         <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 40 40">
-          <line x1="10" y1="10" x2="30" y2="30" stroke="var(--ui-danger)" strokeWidth="2.5" strokeLinecap="round" />
-          <line x1="30" y1="10" x2="10" y2="30" stroke="var(--ui-danger)" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="12" y1="12" x2="28" y2="28" stroke="var(--ui-danger)" strokeWidth={style === 'brutal' ? '3' : '1.75'} strokeLinecap={style === 'brutal' ? 'square' : 'round'} opacity="0.6" />
+          <line x1="28" y1="12" x2="12" y2="28" stroke="var(--ui-danger)" strokeWidth={style === 'brutal' ? '3' : '1.75'} strokeLinecap={style === 'brutal' ? 'square' : 'round'} opacity="0.6" />
         </svg>
       )}
     </button>
   );
-}
+});
 
 function DayDialog({ dateKey }: { dateKey: string }) {
   const [title, setTitle] = useState(''), [cat, setCat] = useState<CalendarEventCategory>('personal');
@@ -139,15 +162,40 @@ function DayDialog({ dateKey }: { dateKey: string }) {
   );
 }
 
-export function CalendarView() {
+export const CalendarView = memo(function CalendarView() {
+  const { style } = useAppearance();
   const n = new Date(), [y, setY] = useState(n.getFullYear()), [m, setM] = useState(n.getMonth()), [ad, setAd] = useState<string | null>(null);
-  const { events, fetchEvents } = useCalendarStore();
+  const events = useCalendarStore((s) => s.events);
+  const fetchEvents = useCalendarStore((s) => s.fetchEvents);
   const [hoverDay, setHoverDay] = useState<number | null>(null);
   const [hoverRect, setHoverRect] = useState<DOMRect | null>(null);
   useEffect(() => { fetchEvents(); }, [fetchEvents]);
   const dm = getDM(y, m), fd = getFD(y, m);
-  const me = useMemo(() => events.filter(e => { const d = new Date(e.dateKey); return d.getFullYear() === y && d.getMonth() === m; }), [events, y, m]);
-  const ebd = useMemo(() => { const o: Record<number, CalendarEvent[]> = {}; me.forEach(e => { const d = parseInt(e.dateKey.split('-')[2]); (o[d] ||= []).push(e); }); return o; }, [me]);
+  const ebd = useMemo(() => {
+    const o: Record<number, CalendarEvent[]> = {};
+    for (const e of events) {
+      const parts = e.dateKey.split('-');
+      if (parts.length !== 3) continue;
+      const ey = parseInt(parts[0], 10);
+      const em = parseInt(parts[1], 10) - 1;
+      const ed = parseInt(parts[2], 10);
+      if (ey === y && em === m) {
+        (o[ed] ||= []).push(e);
+      }
+    }
+    return o;
+  }, [events, y, m]);
+  const handleSelectDay = useCallback((day: number) => {
+    setAd(`${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
+  }, [y, m]);
+  const handleHoverStart = useCallback((day: number, rect: DOMRect) => {
+    setHoverDay(day);
+    setHoverRect(rect);
+  }, []);
+  const handleHoverEnd = useCallback(() => {
+    setHoverDay(null);
+    setHoverRect(null);
+  }, []);
   const prev = () => setM(c => c === 0 ? (setY(p => p - 1), 11) : c - 1);
   const next = () => setM(c => c === 11 ? (setY(p => p + 1), 0) : c + 1);
   const prevLabel = `Mes anterior: ${MONTH_NAMES[m === 0 ? 11 : m - 1]} ${m === 0 ? y - 1 : y}`;
@@ -157,32 +205,32 @@ export function CalendarView() {
   const hoverEvents = hoverDay ? (ebd[hoverDay] || []) : [];
 
   return (
-    <div className="relative flex flex-col w-full pt-1">
-      <div className="flex items-center justify-between mb-1.5">
+    <div className="relative flex flex-col w-full pt-1 overflow-x-hidden">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-1.5">
-          <Calendar className="w-4 h-4 text-accent" />
-          <h2 className="text-xs font-bold text-text-primary">Calendario</h2>
+          <StyleIcon name="calendar" className="w-4 h-4 text-accent" />
+          <h2 className="text-sm font-bold text-text-primary">Calendario</h2>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={prev} className="w-6 h-6 rounded bg-surface-elevated hover:text-accent flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={prevLabel}>
-            <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <button type="button" onClick={prev} className="w-7 h-7 rounded bg-surface-elevated hover:text-accent flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={prevLabel}>
+            <StyleIcon name="prev" className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
-          <span className="text-xs font-bold font-display text-text-primary">{MONTH_NAMES[m]} {y}</span>
-          {!isT(y, m, 1) && <button onClick={today} className="text-[10px] text-text-primary px-1.5 py-0.5 rounded bg-accent-soft">Hoy</button>}
-          <button type="button" onClick={next} className="w-6 h-6 rounded bg-surface-elevated hover:text-accent flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={nextLabel}>
-            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+          <span className="text-xs font-bold font-display text-text-primary min-w-[74px] text-center">{MONTH_NAMES[m]} {y}</span>
+          {!isT(y, m, 1) && <button onClick={today} className="text-[10px] text-text-primary px-2 py-0.5 rounded bg-accent-soft font-semibold">Hoy</button>}
+          <button type="button" onClick={next} className="w-7 h-7 rounded bg-surface-elevated hover:text-accent flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={nextLabel}>
+            <StyleIcon name="next" className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
-      <div className="grid grid-cols-7 gap-px mb-1">
+      <div className="grid grid-cols-7 gap-1 mb-1">
         {WEEKDAYS.map((d, i) => (
           <div key={d} className={`text-center text-[10px] font-semibold py-1 ${i >= 5 ? 'text-priority-medium/70' : 'text-text-muted'}`}>{d}</div>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-px">
+      <div className="grid grid-cols-7 gap-1">
         {[...Array(fd)].map((_, i) => <div key={i} />)}
         {[...Array(dm)].map((_, i) => (
-          <DayCell key={i} day={i + 1} year={y} month={m} events={ebd[i + 1] || []} onClick={() => setAd(`${y}-${String(m + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`)} onHoverStart={(day, rect) => { setHoverDay(day); setHoverRect(rect); }} onHoverEnd={() => { setHoverDay(null); setHoverRect(null); }} />
+          <DayCell key={i} day={i + 1} year={y} month={m} events={ebd[i + 1] || EMPTY_EVENTS} style={style} onClick={handleSelectDay} onHoverStart={handleHoverStart} onHoverEnd={handleHoverEnd} />
         ))}
       </div>
       {/* Hover preview tooltip — portal to body to avoid clipping */}
@@ -228,4 +276,4 @@ export function CalendarView() {
       </Dialog>
     </div>
   );
-}
+});

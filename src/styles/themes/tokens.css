@@ -3,6 +3,8 @@
 :root {
   --ui-font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --ui-font-display: "Space Grotesk", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ui-font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+  --ui-font-accent: "Caveat", cursive;
 
   --ui-radius: 1rem;
   --ui-radius-card: 1.25rem;

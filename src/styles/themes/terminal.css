@@ -1,7 +1,7 @@
 /* Terminal CRT — tokens semánticos light/dark */
 
 [data-style="terminal"] {
-  --ui-bg: #07100b;
+  --ui-bg: #050b07;
   --ui-bg-alt: #0a160f;
   --ui-surface: #0d1a12;
   --ui-surface-2: #12241a;

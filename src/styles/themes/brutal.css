@@ -1,6 +1,6 @@
 /* Neo-Brutalismo — tokens semánticos light/dark */
 [data-style="brutal"] {
-  --ui-bg: #121212;
+  --ui-bg: #0f0f0f;
   --ui-bg-alt: #1e1e1e;
   --ui-surface: #1e1e1e;
   --ui-surface-2: #2b2b2b;
@@ -20,6 +20,7 @@
   --ui-danger: #ff5a5f;
   --ui-info: #64b5f6;
   --ui-on-accent: #212121;
+  --ui-font-body: "Inter", system-ui, sans-serif;
   --ui-font-display: "Archivo Black", "Space Grotesk", sans-serif;
   --ui-radius: 0;
   --ui-radius-card: 0;

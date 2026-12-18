@@ -12,6 +12,7 @@
 @import "./styles/themes/noir.css";
 @import "./styles/themes/synth.css";
 @import "./styles/themes/previews.css";
+@import "./styles/themes/structure.css";
 
 @theme {
   --font-sans: var(--ui-font-body);
@@ -74,8 +75,19 @@ body {
   width: 100%;
   background-color: var(--ui-bg);
   background-image: var(--ui-bg-image);
-  background-attachment: fixed;
+  background-attachment: scroll;
   color: var(--ui-text);
+}
+
+@media (min-width: 1024px) {
+  body {
+    background-attachment: fixed;
+  }
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 
 #root {

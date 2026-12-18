@@ -10,7 +10,7 @@ import {
   DialogTrigger,
   DialogClose,
 } from '@/components/ui/dialog';
-import { Bell, BellOff, Clock, CalendarDays, Volume2, VolumeX, ListChecks } from 'lucide-react';
+import { StyleIcon } from '@/components/ui/StyleIcon';
 
 interface NotificationSettingsProps {
   settings: NotificationSettings;
@@ -162,7 +162,7 @@ export function NotificationSettingsPanel({
   if (!isSupported) {
     return (
       <div className="text-center py-8 text-text-muted">
-        <BellOff className="w-8 h-8 mx-auto mb-2 opacity-50" />
+        <StyleIcon name="bellOff" className="w-8 h-8 mx-auto mb-2 opacity-50" />
         <p className="text-sm">Las notificaciones no son compatibles con este navegador</p>
       </div>
     );
@@ -177,9 +177,9 @@ export function NotificationSettingsPanel({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {settings.enabled ? (
-            <Bell className="w-5 h-5 text-accent" />
+            <StyleIcon name="bell" className="w-5 h-5 text-accent" />
           ) : (
-            <BellOff className="w-5 h-5 text-text-muted" />
+            <StyleIcon name="bellOff" className="w-5 h-5 text-text-muted" />
           )}
           <div>
             <p className="text-sm font-semibold text-text-primary">Notificaciones</p>
@@ -218,7 +218,7 @@ export function NotificationSettingsPanel({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <CalendarDays className="w-4 h-4 text-text-secondary" />
+                <StyleIcon name="calendarDays" className="w-4 h-4 text-text-secondary" />
                 <span className="text-sm font-medium text-text-primary">Recordatorios de tareas</span>
               </div>
               <Toggle
@@ -257,7 +257,7 @@ export function NotificationSettingsPanel({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-text-secondary" />
+                <StyleIcon name="clock" className="w-4 h-4 text-text-secondary" />
                 <span className="text-sm font-medium text-text-primary">Recordatorio diario de hábitos</span>
               </div>
               <Toggle
@@ -286,7 +286,7 @@ export function NotificationSettingsPanel({
           {(visibleTasks.length > 0 || visibleEvents.length > 0 || (habits ?? []).length > 0) && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <ListChecks className="w-4 h-4 text-text-secondary" />
+                <StyleIcon name="listChecks" className="w-4 h-4 text-text-secondary" />
                 <span className="text-sm font-medium text-text-primary">Notificar estos elementos</span>
               </div>
 
@@ -399,9 +399,9 @@ export function NotificationSettingsPanel({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {settings.sound ? (
-                <Volume2 className="w-4 h-4 text-text-secondary" />
+                <StyleIcon name="volume" className="w-4 h-4 text-text-secondary" />
               ) : (
-                <VolumeX className="w-4 h-4 text-text-secondary" />
+                <StyleIcon name="volumeOff" className="w-4 h-4 text-text-secondary" />
               )}
               <span className="text-sm font-medium text-text-primary">Sonido</span>
             </div>
@@ -422,22 +422,18 @@ export function NotificationSettingsDialog(props: NotificationSettingsProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button
-          className="relative w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-200"
-          style={{
-            background: 'var(--ui-button)',
-            color: 'var(--ui-button-text)',
-            boxShadow: 'var(--ui-button-shadow)',
-            clipPath: 'polygon(4% 0%, 96% 0%, 100% 18%, 100% 82%, 96% 100%, 4% 100%, 0% 82%, 0% 18%)',
-          }}
+        <Button
+          variant="outline"
+          size="icon"
+          className="relative"
           aria-label="Configurar notificaciones"
           title="Configurar notificaciones"
         >
-          <Bell className="w-4 h-4" aria-hidden="true" />
+          <StyleIcon name="bell" className="w-4 h-4" aria-hidden="true" />
           {settings.enabled && (
-            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accent animate-pulse" />
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent animate-pulse" />
           )}
-        </button>
+        </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
