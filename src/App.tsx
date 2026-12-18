@@ -473,7 +473,7 @@ function App() {
         <main className="space-y-12">
           {/* Top Row: Tasks and Habits */}
           <div
-            className="grid grid-cols-1 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,1fr)] gap-8 animate-slide-in"
+            className="grid grid-cols-1 xl:grid-cols-[minmax(0,3fr)_minmax(22rem,1fr)] gap-8 animate-slide-in"
             style={{ animationDelay: "0.1s" }}
           >
             {/* Task Board */}
