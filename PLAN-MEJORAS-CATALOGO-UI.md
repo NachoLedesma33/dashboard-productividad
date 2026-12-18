@@ -478,12 +478,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Indie, cálido, tactile. El que ya existe. |
-| Mezcla coherente | Claymorphism + soft 3D orgánico + minimalismo cálido. |
+| Posicionamiento | Indie, cálido, tactile. El estilo base del sistema. |
+| Mezcla coherente | Claymorphism con insetos suaves, grid orgánico sutil, acentos cálidos. |
 | Ideal para | Uso diario larga sesión, producto con personalidad sin ruido. |
 | Tipografía | `Space Grotesk` display + `Inter` body. |
-| Superficie | Bordes muy suaves, sombras inset arriba/abajo, glow sutil. |
-| Movimiento | Rebote `cubic-bezier(0.34, 1.56, 0.64, 1)`, 200–400 ms. |
+| Superficie | Bordes muy suaves (radio 12px), sombras inset arriba/abajo de 2px, glow sutil en header. El container principal tiene `max-width: 720px` y `margin: 0 auto`. |
+| Movimiento | Rebote `cubic-bezier(0.34, 1.56, 0.64, 1)`, 200–400 ms. Los cards tienen animación de "resorte" al hover. |
+| **Estructura UI única:** | Container estrecho `max-width: 720px` centrado, header con doble sombra inset, tarjetas con.border inferior sutil y esquina radio 12px, badges con esquina superior derecha extendida 4px. |
 
 **Light**
 
@@ -517,12 +518,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Brutal, irreverente, indie/pro. |
-| Mezcla coherente | Neo-brutalismo + grilla Swiss + sticker accent. |
-| Ideal para | Producto con voz fuerte, landing con personalidad. |
-| Tipografía | `Space Grotesk` / `Archivo Black` display + `Inter` body. |
-| Superficie | Borde 2–3 px, sombra dura `4px 4px 0`, esquinas 2–4 px. |
-| Movimiento | Seco, 120–180 ms, sin rebote exagerado. |
+| Posicionamiento | Brutal, irreverente, indie/pro. Estructura "honestas structures". |
+| Mezcla coherente | Neo-brutalismo + grilla Swiss + sticker accent + shadow-only depth. |
+| Ideal para | Producto con voz fuerte, landing con personalidad, público joven. |
+| Tipografía | `Space Grotesk` / `Archivo Black` display + `Inter` body. Las números usan `Archivo Black` grande. |
+| Superficie | Bordes `2px solid` (nunca `<=1px`), sombras duras `4px 4px 0 rgba(0,0,0,0.15)`, esquinas `2px` (nunca redondeado 0). Los containers nunca tienen border-radius 0 en todos los lados simultáneamente — esquina superior e inferior tienen radios diferentes (2px vs 4px). |
+| Movimiento | Seco, 120–180 ms, sin rebote exagerado. Los borders y shadows se mueven `2px` en estado activo (no transform). |
+| **Estructura UI única:** | Grid simétrico de 12 columnas, tarjetas con `border: 2px solid currentColor`, shadow `4px 4px 0` siempre visible, botones con `border-radius: 2px` solo en esquinas superior e inferior (superior-izquierda y inferior-derecha tienen `4px`), inputs con `border-width: 3px`. Los "stickers" de acento aparecen solo en la esquina inferior derecha de los componentes críticos. |
 
 **Light**
 
@@ -558,12 +560,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Profesional, editorial, sobrio. |
-| Mezcla coherente | Swiss grid + serif editorial + labels mono discretos. |
-| Ideal para | Usuarios que quieren calma y jerarquía clara. |
-| Tipografía | `Newsreader` / `Instrument Serif` display + `Inter` body + mono para fechas. |
-| Superficie | Hairline borders, radio 2–8 px, blanco cálido. |
-| Movimiento | Casi imperceptible, 120 ms ease-out. |
+| Posicionamiento | Profesional, editorial, sobrio. Enfoque en la lectura y jerarquía. |
+| Mezcla coherente | Swiss grid + serif editorial + labels mono discretos + ritmo vertical. |
+| Ideal para | Usuarios que quieren calma y jerarquía clara, lecturas largas. |
+| Tipografía | `Newsreader` / `Instrument Serif` display + `Inter` body + mono para fechas. El `line-height` base es 1.6. |
+| Superficie | Bordes `1px` o inexistentes (solo `background` + `border-color` sutil), radio `2-8 px`, fondo blanco cálido `#FAF8F3`. Los containers tienen `max-width: 640px` para bloque de lectura. |
+| Movimiento | Casi imperceptible, 120 ms ease-out. Las transiciones solo ocurren en estados de focus, nunca en elementos estáticos. |
+| **Estructura UI única:** | Grid simétrico de 12 columnas con `gap: 16px`, líneas guía cada 8 columnas para alineación visual, tipografía serif display grande para headlines, áreas de texto con `column-count: 2` en screens > 1024px. Los inputs tienen border `1px solid` y placeholder con opacity `0.5`. |
 
 **Light**
 
@@ -599,12 +602,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Profesional moderno, SaaS. |
-| Mezcla coherente | Glassmorphism + aurora gradient + precisión corporativa. |
-| Ideal para | Demo “wow”, capturas de producto. |
-| Tipografía | `Inter` display/body + `Geist Mono` para números. |
-| Superficie | `backdrop-filter: blur(18px)`, borde claro, radio 18 px. |
-| Movimiento | Spring suave, 220–320 ms. |
+| Posicionamiento | Profesional moderno, SaaS. Efecto "iceberg" con profundidad controlada. |
+| Mezcla coherente | Glassmorphism + aurora gradient + precisión corporativa + capas superpuestas. |
+| Ideal para | Demo "wow", capturas de producto, pitches ejecutivos. |
+| Tipografía | `Inter` display/body + `Geist Mono` para números. El height de línea es 1.5. |
+| Superficie | `backdrop-filter: blur(20px)`, `background: rgba(255,255,255,.65)`, borde `1px solid rgba(255,255,255,.2)`, radio `20px`. Los containers tienen `min-height: 200px` y `backdrop-filter` solo en la mitad superior del container (la mitad inferior es opaca). |
+| Movimiento | Spring suave, 220–320 ms. Las animaciones de spring tienen `damping: 0.6`. |
+| **Estructura UI única:** | Layout asimétrico donde la card "flota" sobre un fondo degradado aurora (60° gradient), `backdrop-filter: blur(20px)` solo aplicado al header de la card, no al cuerpo completo. Los inputs tienen `border: 1px solid rgba(255,255,255,.3)` y `border-radius: 0` (solo las cards tienen radio 20px). El contenido se desvanece `.1 opacity` en los bordes externos de la card. |
 
 **Light**
 
@@ -638,12 +642,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Indie dev, técnico, retro. |
-| Mezcla coherente | Terminal UI + CRT scanlines + acento pixel. |
-| Ideal para | desarrolladores, modo focus. |
-| Tipografía | `JetBrains Mono` / `IBM Plex Mono` en todo. |
-| Superficie | Esquinas cuadradas, borde 1 px, scanline sutil, sin shadow blur. |
-| Movimiento | Cursor parpadeante solo en foco; transiciones 80 ms. |
+| Posicionamiento | Indie dev, técnico, modo focus retro. |
+| Mezcla coherente | Terminal UI + scanlines auténticas + acento pixelado + kernel panic ocasional. |
+| Ideal para | desarrolladores, modo focus, debugging intensivo. |
+| Tipografía | `JetBrains Mono` / `IBM Plex Mono` en todo. `font-family: monospace` se respeta en todos los inputs. |
+| Superficie | Fondo `#07100B` con scanlines cada 3px (linea 1px opacity .3), borde `1px solid #245C37`, esquinas cuadradas (radio 0), sin shadow blur. La superficie simula un monitor CRT real con "phosphor burn" leve en los bordes. |
+| Movimiento | Cursor parpadeante solo en foco; transiciones `80 ms`, pero solo en propiedades `color` y `background`, nunca en `box-shadow` ni `width`. |
+| **Estructura UI única:** | El container principal tiene ancho fijo `max-width: 600px` y `margin: 0 auto`. Los inputs tienen `border: none; border-bottom: 1px solid #245C37` (solo border inferior, estilo terminal real). El chart usa caracteres de bloque de caracteres de bloc `█` para relleno. Los components tienen `user-select: all` por defecto (como terminals reales). No hay rounded corners en ningun componente. |
 
 **Light (paper terminal)**
 
@@ -677,12 +682,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Indie, cozy, artesanal. |
-| Mezcla coherente | Papel + sellos analógicos + pastel apagado. |
-| Ideal para | hábitos, journaling, uso nocturno tranquilo. |
-| Tipografía | Slab/serif amigable + `Inter`; acento manuscrito solo en labels. |
-| Superficie | Grano de papel, cinta adhesiva, leve rotación en stickers. |
-| Movimiento | Suave, 240 ms, sin rebote fuerte. |
+| Posicionamiento | Indie, cozy, artesanal. Texturas generadas por el usuario. |
+| Mezcla coherente | Papel + sellos analógicos + pastel apagado + texturas orgánicas. |
+| Ideal para | hábitos, journaling, uso nocturno tranquilo, escritura creativa. |
+| Tipografía | Slab/serif amigable + `Inter`; acento manuscrito solo en labels. El `letter-spacing` en labels es `0.5px`. |
+| Superficie | Fondo de papel Kraft `#F6EFE3` con textura `grit` overlay (opacity 3%), cinta adhesiva `rectángulo` en esquina superior izquierda, stickers con `border-radius: 6px` y ligera rotación `±3°`. Los elementos tienen una ligera inclinación `transform: rotate(-1°)` de forma alternada (no todos iguales). |
+| Movimiento | Suave, 240 ms, sin rebote fuerte. Las transiciones tienen `cubic-bezier(0.25, 0.46, 0.45, 0.94)`. |
+| **Estructura UI única:** | Los containers tienen `background-image: url('/paper-texture.png')` con `background-size: 300px 300px`, `background-position: center`. Los cards tienen `padding: 20px 16px` y `border: 1px solid #DDCDB8`. Los "sellos" son `absolute` en la esquina superior izquierda con números de fecha en fuente manuscrita. El heatmap se ve como páginas de un cuaderno con líneas sutiles impresas. |
 
 **Light**
 
@@ -716,12 +722,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Profesional, sereno, funcional. |
-| Mezcla coherente | Minimalismo escandinavo + elevación suave + sage. |
-| Ideal para | trabajo profundo, muchas horas. |
-| Tipografía | `Inter` display/body, pesos medios, tracking amplio en labels. |
-| Superficie | Radio 14 px, sombra muy difusa, mucho espacio en blanco. |
-| Movimiento | 160 ms ease-out, casi invisible. |
+| Posicionamiento | Profesional, sereno, funcional. Espacio en blanco intencional. |
+| Mezcla coherente | Minimalismo escandinavo + elevación suave + sage + ritmo vertical. |
+| Ideal para | trabajo profundo, muchas horas, concentración. |
+| Tipografía | `Inter` display/body, pesos medios, tracking amplio en labels. `letter-spacing: 0.2px` en body. |
+| Superficie | Radio `14 px`, sombra `0 1px 2px rgba(0,0,0,0.05)`, mucho espacio en blanco intencional. Los containers tienen `max-width: 800px` y `margin: 0 auto`. El fondo tiene una textura de "lino" sutil (1px lines overlay). |
+| Movimiento | 160 ms ease-out, casi invisible. Las animaciones duran exactamente 160ms o no ocurren. |
+| **Estructura UI única:** | Grid de 12 columnas con `gap: 12px`. Los containers tienen una `sidebar izquierda fija de 200px` en screens > 1280px, y el contenido principal tiene `margin-left: 200px`. Los badges son `píldora` con radio `100px` (es decir, círculos perfectos). Los lists tienen `list-style: none` y bullets personalizados como `•` con color `var(--ui-accent)`. |
 
 **Light**
 
@@ -755,12 +762,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Técnico, indie/pro, ingenieril. |
-| Mezcla coherente | Plano técnico + anotaciones + iconos esquemáticos. |
-| Ideal para | perfiles técnicos, dashboard de métricas. |
-| Tipografía | `IBM Plex Mono` labels + `Inter` body. |
-| Superficie | Grilla de 16 px, líneas discontinuas, radio 4–8 px. |
-| Movimiento | Lineal, 120 ms, tipo “snap”. |
+| Posicionamiento | Técnico, indie/pro, ingenieril. Bocetos y planos técnicos. |
+| Mezcla coherente | Plano técnico + anotaciones + iconos esquemáticos + grid de fondo. |
+| Ideal para | perfiles técnicos, dashboard de métricas, flujos de trabajo. |
+| Tipografía | `IBM Plex Mono` labels + `Inter` body. Los inputs usan `monospace`. |
+| Superficie | Grilla de 16 px de fondo (opacity 5%), líneas discontinuas `1px dashed #E2E8F0`, radio `4-8 px`. Los containers tienen `background: url('/grid-pattern.png')` con `background-size: 32px 32px`. |
+| Movimiento | Lineal, 120 ms, tipo "snap". Los elementos "snappean" a la grilla al soltar (snap-to-grid). |
+| **Estructura UI única:** | Layout de "panel de control" con sidebar izquierda de navegación fija (`width: 240px`) y contenido principal que fluye. Las tarjetas tienen `border: 1px dashed #E2E8F0` y `border-radius: 4px`. Los inputs tienen `border: 1px solid #A0AEC0` y `padding: 8px 12px`. Los icons son lineales (stroke-only). El chart usa grid de fondo y anotaciones manuales tipo "callout". |
 
 **Light**
 
@@ -794,12 +802,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Indie, energético, amigable. |
-| Mezcla coherente | Cartoon rounded + candy palette + bouncy motion. |
-| Ideal para | usuarios jóvenes, onboarding, gamificación ligera. |
-| Tipografía | `Outfit` / `Nunito` display + `Inter` body. |
-| Superficie | Borde 2 px, radio 20–28 px, sombra “burbuja”, colores vivos. |
-| Movimiento | Spring, rebote controlado, máximo 300 ms. |
+| Posicionamiento | Indie, energético, amigable. Diversión responsable. |
+| Mezcla coherente | Cartoon rounded + candy palette + bouncy motion + accesibilidad. |
+| Ideal para | usuarios jóvenes, onboarding, gamificación ligera, educación. |
+| Tipografía | `Outfit` / `Nunito` display + `Inter` body. `font-size: 1rem` en body, `line-height: 1.5`. |
+| Superficie | Borde `2px solid`, radio `20-28 px`, sombra `"burbuja"` `0 0 0 1px rgba(var(--ui-accent-rgb), .15)`, colores vivos pero con `contrast ratio ≥ 4.5:1`. Los colores primarios son `#F43F5E` (rosa), `#8B5CF6` (violeta), `#22C55E` (verde). |
+| Movimiento | Spring, rebote controlado, máximo 300 ms. La función de spring usa `cubic-bezier(0.34, 1.56, 0.64, 1)` con `damping: 0.5`. |
+| **Estructura UI única:** | Los componentes tienen `border-radius: 28px` (radio muy alto, casi circular). Los botones tienen `background: var(--ui-bg)` con `border: 2px solid var(--ui-accent)`. Los "confeti" de celebración son `absolute` y aparecen solo al completar una tarea (máximo 5 piezas por pantalla). Los inputs tienen `border-radius: 28px` también. El estado `focus` tiene `box-shadow: 0 0 0 3px var(--ui-accent)`. |
 
 **Light**
 
@@ -833,12 +842,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Profesional premium, elegante. |
-| Mezcla coherente | Editorial luxury + monocromo + acento champagne. |
-| Ideal para | demo ejecutiva, portfolio, producto de alto ticket. |
-| Tipografía | Serif display + `Inter`; números tabulares. |
-| Superficie | Negro/carbón, hairline borders, radio 6–10 px, sombra mínima. |
-| Movimiento | Lento y elegante, 280–400 ms ease. |
+| Posicionamiento | Profesional premium, elegante. Modo "solo lectura" por defecto. |
+| Mezcla coherente | Editorial luxury + monocromo + acento champagne + enfoque intencional. |
+| Ideal para | demo ejecutiva, portfolio, producto de alto ticket, uso ejecutivo. |
+| Tipografía | Serif display + `Inter`; números tabulares (`tabular-nums`). El height de línea en modo dark es 1.4. |
+| Superficie | Negro/carbón `#0C0C0C`, `hairline borders` `1px` o inexistentes, radio `6-10 px`, sombra mínima `0 0 0 1px rgba(0,0,0,0.1)`. Los inputs y buttons tienen `border: none` y `color: #F4F1EA` sobre fondo `#0C0C0C`. |
+| Movimiento | Lento y elegante, 280–400 ms ease. Las transiciones usan `transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1)`. |
+| **Estructura UI única:** | El modo "lectura" tiene `background: #0C0C0C` y `color: #F4F1EA` con `max-width: 900px`. Los components críticos (buttons, inputs) tienen `border: 1px solid #2B2B2B` y `border-radius: 0`. El modo "detalle" (al hacer click) tiene `background: #2B2B2B` y `border-radius: 10px`. El chart usa un solo acento dorado `#B08D57` para el highlight, el resto es monocromo. |
 
 **Light**
 
@@ -872,12 +882,13 @@ Link en el primer comentario. ¿Qué feature sumarías primero?
 
 | Campo | Definición |
 |---|---|
-| Posicionamiento | Indie expresivo, retro, visualmente potente. |
-| Mezcla coherente | Synthwave + neón + grilla en perspectiva + píxel accent. |
-| Ideal para | capturas virales, perfil creativo, modo “motivación”. |
-| Tipografía | `Space Grotesk` / `Orbitron` display + `Inter` body. |
-| Superficie | Glow en bordes activos, fondo con grilla en perspectiva, radio 8–14 px. |
-| Movimiento | Glow pulse lento; transiciones 200 ms. |
+| Posicionamiento | Indie expresivo, retro, visualmente potente. Modo "arcade". |
+| Mezcla coherente | Synthwave + neón + grilla en perspectiva + acentos pixelados. |
+| Ideal para | capturas virales, perfil creativo, modo "motivación", streaming. |
+| Tipografía | `Space Grotesk` / `Orbitron` display + `Inter` body. `Orbitron` solo se usa en títulos h1/h2, body usa `Inter`. |
+| Superficie | Fondo con grilla en perspectiva `3D` (vanishing point central), glow en bordes activos solo (no en texto largo), radio `8-14 px`. La grilla perspectiva tiene `transform: perspective(500px) rotateX(25deg)`. `--ui-cyan: #06B6D4` y `--ui-magenta: #D1001C` son los acentos principales. |
+| Movimiento | Glow pulse lento; transiciones 200 ms. El glow pulse tiene `animation: glow-pulse 4s ease-in-out infinite` donde `glow-pulse` es `0.3s` opacity `0.3` → `1` → `0.3`. |
+| **Estructura UI única:** | El container principal tiene `background: con gradient perspectiva` y `position: relative`. Los elementos interactivos tienen `box-shadow: 0 0 15px var(--ui-cyan)` en estado focus, pero `box-shadow: none` en estado normal. El chart usa líneas con `stroke: var(--ui-cyan)` y `stroke-width: 2px`. Los badges tienen `background: linear-gradient(135deg, var(--ui-cyan), var(--ui-magenta))`. No hay border en los inputs (solo `border-bottom: 1px solid var(--ui-cyan)`). El modo "oscuro" tiene estrellas fugaces CSS `::absolute` animadas lentamente por detrás del contenido. |
 
 **Light (day neon)**
 
