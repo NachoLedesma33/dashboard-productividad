@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>En Ritmo · Editorial</title>
-  <rect width="64" height="64" rx="18" fill="#111210" />
-  <rect x="10" y="10" width="44" height="44" rx="15" fill="#faf8f3" />
-  <text x="32" y="38" font-family="Cormorant Garamond,serif" font-size="24" fill="#6b5d4c" text-anchor="middle" font-weight="600">E</text>
-  <text x="32" y="54" font-family="Cormorant Garamond,serif" font-size="16" fill="#988c7c" text-anchor="middle">R</text>
+  <rect x="8" y="8" width="52" height="52" fill="#111210"/>
+  <rect x="4" y="4" width="52" height="52" fill="#faf8f3" stroke="#6b5d4c" stroke-width="4"/>
+  <path d="M14 34h8l5-14 8 24 6-16 4 6h9" fill="none" stroke="#6b5d4c" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="39" y="10" width="15" height="10" fill="#c4a8a0" stroke="#6b5d4c" stroke-width="3"/>
 </svg>
