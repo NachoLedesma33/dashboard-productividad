@@ -23,6 +23,7 @@ playwright-report/
 blob-report/
 
 # Editor directories and files
+.serena/
 .vscode/*
 !.vscode/extensions.json
 .idea
