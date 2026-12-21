@@ -13,6 +13,8 @@ import {
   type StyleId,
   type ThemeMode,
   useAppearance,
+  setAppearanceStyle,
+  setAppearanceTheme,
 } from '@/hooks/useAppearance';
 import { cn } from '@/lib/utils';
 
@@ -52,12 +54,12 @@ function ThemeButton({
 }
 
 export function AppearancePicker() {
-  const { style, theme, setStyle, setTheme } = useAppearance();
+  const { style, theme } = useAppearance();
   const [open, setOpen] = useState(false);
 
   const select = (styleId: StyleId, mode: ThemeMode) => {
-    setStyle(styleId);
-    setTheme(mode);
+    setAppearanceStyle(styleId);
+    setAppearanceTheme(mode);
   };
 
   return (
@@ -169,7 +171,7 @@ export function AppearancePicker() {
 
                 <button
                   type="button"
-                  onClick={() => setStyle(item.id)}
+                  onClick={() => setAppearanceStyle(item.id)}
                   aria-pressed={isActive}
                   className={cn(
                     'mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',

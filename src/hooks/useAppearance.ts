@@ -34,6 +34,11 @@ const THEME_KEY = 'ritmo:theme';
 const LEGACY_THEME_KEY = 'theme';
 
 const DEFAULT_APPEARANCE: Appearance = { style: 'clay', theme: 'dark' };
+const FAVICON_VERSION = '1';
+const FAVICON_FALLBACK = `/favicon/default.svg?v=${FAVICON_VERSION}`;
+const MANIFEST_FALLBACK = '/manifest.webmanifest';
+let faviconRequest = 0;
+let manifestRequest = 0;
 const listeners = new Set<() => void>();
 
 function isStyleId(value: string | null): value is StyleId {
@@ -92,6 +97,38 @@ function applyAppearance(next: Appearance) {
     const bg = getComputedStyle(root).getPropertyValue('--ui-bg').trim();
     if (bg) meta.setAttribute('content', bg);
   }
+
+  // Cambiar favicon por estilo
+  const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]'));
+  const request = ++faviconRequest;
+  links.forEach((link) => { link.href = FAVICON_FALLBACK; });
+
+  const href = `/favicon/${next.style}.svg?v=${FAVICON_VERSION}`;
+  if (typeof fetch !== 'function') return;
+  void fetch(href, { method: 'HEAD' })
+    .then((response) => {
+      const type = response.headers.get('content-type') || '';
+      if (!response.ok || !type.includes('image/svg+xml') || request !== faviconRequest) return;
+      links.forEach((link) => { link.href = href; });
+    })
+    .catch(() => {});
+
+  // Cambiar manifest por estilo (PWA)
+  const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+  if (!manifest) return;
+  const currentManifestRequest = ++manifestRequest;
+  manifest.href = MANIFEST_FALLBACK;
+
+  const manifestHref = `/manifest-${next.style}.webmanifest?v=${FAVICON_VERSION}`;
+  if (typeof fetch !== 'function') return;
+  void fetch(manifestHref, { method: 'HEAD' })
+    .then((response) => {
+      const type = response.headers.get('content-type') || '';
+      const valid = type.includes('manifest+json') || type.includes('application/json');
+      if (!response.ok || !valid || currentManifestRequest !== manifestRequest) return;
+      manifest.href = manifestHref;
+    })
+    .catch(() => {});
 }
 
 function updateAppearance(next: Appearance) {
@@ -99,6 +136,19 @@ function updateAppearance(next: Appearance) {
   snapshot = next;
   applyAppearance(snapshot);
   emit();
+}
+
+// Exportadas para usar en AppearancePicker y demás
+function setAppearanceStyle(style: StyleId) {
+  updateAppearance({ ...snapshot, style });
+}
+
+function setAppearanceTheme(theme: ThemeMode) {
+  updateAppearance({ ...snapshot, theme });
+}
+
+function toggleAppearanceTheme() {
+  setAppearanceTheme(snapshot.theme === 'dark' ? 'light' : 'dark');
 }
 
 function subscribe(listener: () => void) {
@@ -116,18 +166,6 @@ function getServerSnapshot(): Appearance {
   return DEFAULT_APPEARANCE;
 }
 
-export function setAppearanceStyle(style: StyleId) {
-  updateAppearance({ ...snapshot, style });
-}
-
-export function setAppearanceTheme(theme: ThemeMode) {
-  updateAppearance({ ...snapshot, theme });
-}
-
-export function toggleAppearanceTheme() {
-  setAppearanceTheme(snapshot.theme === 'dark' ? 'light' : 'dark');
-}
-
 export function useAppearance() {
   const appearance = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
@@ -135,10 +173,7 @@ export function useAppearance() {
     applyAppearance(appearance);
   }, [appearance]);
 
-  return {
-    ...appearance,
-    setStyle: setAppearanceStyle,
-    setTheme: setAppearanceTheme,
-    toggleTheme: toggleAppearanceTheme,
-  };
+  return { style: appearance.style, theme: appearance.theme };
 }
+
+export { setAppearanceStyle, setAppearanceTheme, toggleAppearanceTheme };

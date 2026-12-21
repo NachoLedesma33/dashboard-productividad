@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>En Ritmo · Editorial</title>
+  <rect width="64" height="64" rx="18" fill="#111210" />
+  <rect x="10" y="10" width="44" height="44" rx="15" fill="#faf8f3" />
+  <text x="32" y="38" font-family="Cormorant Garamond,serif" font-size="24" fill="#6b5d4c" text-anchor="middle" font-weight="600">E</text>
+  <text x="32" y="54" font-family="Cormorant Garamond,serif" font-size="16" fill="#988c7c" text-anchor="middle">R</text>
+</svg>
