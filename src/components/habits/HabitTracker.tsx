@@ -213,7 +213,7 @@ export const HabitTracker = memo(function HabitTracker({
               <div
                 key={habit.id}
                 className={cn(
-                  'group flex items-center gap-3 px-3.5 py-2.5 transition-all duration-200 hover:-translate-y-0.5',
+                  'group flex items-center gap-3 px-3 py-2 transition-all duration-200 hover:-translate-y-0.5',
                   rowShape,
                 )}
                 style={style === 'clay' ? { boxShadow: 'var(--ui-card-shadow)' } : undefined}
