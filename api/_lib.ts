@@ -1,6 +1,18 @@
+import { createRequire } from 'node:module';
 import { kv } from '@vercel/kv';
-import webpush from 'web-push';
 import { Client, Receiver } from '@upstash/qstash';
+
+type WebPushModule = typeof import('web-push');
+let cachedWebPush: WebPushModule | null = null;
+
+function getWebPush(): WebPushModule {
+  if (!cachedWebPush) {
+    const require = createRequire(import.meta.url);
+    const mod = require('web-push') as WebPushModule & { default?: WebPushModule };
+    cachedWebPush = mod.default ?? mod;
+  }
+  return cachedWebPush;
+}
 
 interface PushSubscriptionLike {
   endpoint: string;
@@ -61,7 +73,7 @@ function setupWebPush(): boolean {
   const priv = process.env.VAPID_PRIVATE_KEY;
   const subject = process.env.VAPID_SUBJECT || 'mailto:admin@enritmo.app';
   if (!pub || !priv) return false;
-  webpush.setVapidDetails(subject, pub, priv);
+  getWebPush().setVapidDetails(subject, pub, priv);
   return true;
 }
 
@@ -78,10 +90,10 @@ async function saveSubscription(deviceId: string, subscription: PushSubscription
 }
 
 async function sendPush(subscription: PushSubscriptionLike, payload: Record<string, unknown>): Promise<boolean> {
-  if (!setupWebPush()) return false;
   const text = JSON.stringify(payload);
   try {
-    await webpush.sendNotification(subscription as never, text);
+    if (!setupWebPush()) return false;
+    await getWebPush().sendNotification(subscription as never, text);
     return true;
   } catch (err) {
     const code = (err as { statusCode?: number; status?: number })?.statusCode ?? (err as { status?: number })?.status;
