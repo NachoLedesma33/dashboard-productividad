@@ -1,5 +1,6 @@
 import { create, type StateCreator } from 'zustand';
 import { getDb } from '@/db/lazyDb';
+import { scheduleTaskSync } from '@/lib/taskSync';
 import type { Task, CompletionLogEntry } from '@/types';
 
 interface TaskState {
@@ -7,11 +8,11 @@ interface TaskState {
   completionLog: CompletionLogEntry[];
   isLoading: boolean;
   fetchTasks: () => Promise<void>;
-  addTask: (title: string, priority: Task['priority'], recurringDays?: number[]) => Promise<void>;
+  addTask: (title: string, priority: Task['priority'], recurringDays?: number[], project?: string) => Promise<void>;
   toggleTask: (id: string) => Promise<void>;
   updateTask: (
     id: string,
-    changes: Partial<Pick<Task, 'title' | 'priority' | 'recurringDays' | 'reminderAt' | 'reminderMessage'>>
+    changes: Partial<Pick<Task, 'title' | 'priority' | 'recurringDays' | 'reminderAt' | 'reminderMessage' | 'project'>>
   ) => Promise<void>;
   updatePriority: (id: string, priority: Task['priority']) => Promise<void>;
   reorderTasks: (tasks: Task[]) => Promise<void>;
@@ -124,13 +125,14 @@ export const useTaskStore = create<TaskState>()(devLogger((set, get) => ({
       }
 
       set({ tasks: mappedTasks, completionLog, isLoading: false });
+      scheduleTaskSync(mappedTasks);
     } catch (error) {
       console.error('[TaskStore] Fetch error:', error);
       set({ isLoading: false });
     }
   },
 
-  addTask: async (title, priority, recurringDays) => {
+  addTask: async (title, priority, recurringDays, project) => {
     const newTask: Task = {
       id: crypto.randomUUID(),
       title,
@@ -139,11 +141,13 @@ export const useTaskStore = create<TaskState>()(devLogger((set, get) => ({
       completedAt: null,
       createdAt: new Date(),
       recurringDays: recurringDays && recurringDays.length > 0 ? recurringDays : undefined,
+      project: project?.trim() || undefined,
     };
 
     const { addTask: dbAddTask } = await getDb();
     await dbAddTask(newTask);
     set((state) => ({ tasks: [...state.tasks, newTask] }));
+    scheduleTaskSync(get().tasks);
   },
 
   toggleTask: async (id) => {
@@ -174,6 +178,7 @@ export const useTaskStore = create<TaskState>()(devLogger((set, get) => ({
           { id: Date.now(), taskId: id, dateKey, createdAt: new Date() },
         ],
       }));
+      scheduleTaskSync(get().tasks);
     } else {
       await removeTodayCompletionLog(id);
       const dateKey = formatDateKey(new Date());
@@ -191,6 +196,7 @@ export const useTaskStore = create<TaskState>()(devLogger((set, get) => ({
           (entry) => !(entry.taskId === id && entry.dateKey === dateKey)
         ),
       }));
+      scheduleTaskSync(get().tasks);
     }
   },
 
@@ -201,6 +207,7 @@ export const useTaskStore = create<TaskState>()(devLogger((set, get) => ({
     set((state) => ({
       tasks: state.tasks.map((t) => (t.id === id ? { ...t, ...changes } : t)),
     }));
+    scheduleTaskSync(get().tasks);
   },
 
   updatePriority: async (id, priority) => {
@@ -210,12 +217,14 @@ export const useTaskStore = create<TaskState>()(devLogger((set, get) => ({
     set((state) => ({
       tasks: state.tasks.map((t) => (t.id === id ? { ...t, priority } : t)),
     }));
+    scheduleTaskSync(get().tasks);
   },
 
   reorderTasks: async (tasks) => {
     set({ tasks });
     const { bulkUpdateTasks } = await getDb();
     await bulkUpdateTasks(tasks);
+    scheduleTaskSync(get().tasks);
   },
 
   deleteTask: async (id) => {
@@ -225,5 +234,6 @@ export const useTaskStore = create<TaskState>()(devLogger((set, get) => ({
     set((state) => ({
       tasks: state.tasks.filter((t) => t.id !== id),
     }));
+    scheduleTaskSync(get().tasks);
   },
 })));

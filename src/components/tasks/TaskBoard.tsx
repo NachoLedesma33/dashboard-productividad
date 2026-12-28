@@ -19,7 +19,7 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { Task, Priority } from "@/types";
+import { resolveProject, type Task, type Priority } from "@/types";
 import { TaskCard } from "@/components/ui/TaskCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,9 +42,9 @@ interface TaskBoardProps {
   tasks: Task[];
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
-  onEditTask: (id: string, title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string) => void;
+  onEditTask: (id: string, title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string, project?: string) => void;
   onPriorityChange: (id: string, priority: Priority) => void;
-  onAddTask: (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string) => void;
+  onAddTask: (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string, project?: string) => void;
   onReorder: (tasks: Task[]) => void;
 }
 
@@ -201,7 +201,7 @@ function AddTaskInput({
   onClose,
 }: {
   priority: Priority;
-  onAdd: (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string) => void;
+  onAdd: (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string, project?: string) => void;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState("");
@@ -210,6 +210,7 @@ function AddTaskInput({
   const [showReminder, setShowReminder] = useState(false);
   const [reminderAt, setReminderAt] = useState("");
   const [reminderMessage, setReminderMessage] = useState("");
+  const [project, setProject] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -221,7 +222,8 @@ function AddTaskInput({
         priority,
         recurringDays.length > 0 ? recurringDays : undefined,
         reminderDate ?? null,
-        reminderMessage || undefined
+        reminderMessage || undefined,
+        project.trim() || undefined
       );
       setTitle("");
       setRecurringDays([]);
@@ -229,6 +231,7 @@ function AddTaskInput({
       setShowReminder(false);
       setReminderAt("");
       setReminderMessage("");
+      setProject("");
       onClose();
     }
   };
@@ -270,6 +273,14 @@ function AddTaskInput({
           ✓
         </Button>
       </div>
+      <Input
+        list="task-project-options"
+        value={project}
+        onChange={(e) => setProject(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+        placeholder="Proyecto (opcional)"
+        aria-label="Proyecto de la tarea"
+      />
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -339,10 +350,11 @@ function EditTaskDialog({
   onClose,
 }: {
   task: Task;
-  onSave: (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string) => void;
+  onSave: (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string, project?: string) => void;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(task.title);
+  const [project, setProject] = useState(task.project ?? "");
   const [priority, setPriority] = useState<Priority>(task.priority);
   const [recurringDays, setRecurringDays] = useState<number[]>(task.recurringDays ?? []);
   const [reminderAt, setReminderAt] = useState(() => {
@@ -363,7 +375,8 @@ function EditTaskDialog({
         priority,
         recurringDays.length > 0 ? recurringDays : undefined,
         reminderDate,
-        reminderMessage || undefined
+        reminderMessage || undefined,
+        project.trim() || undefined
       );
       onClose();
     }
@@ -384,6 +397,17 @@ function EditTaskDialog({
             placeholder="Título de la tarea..."
             aria-label="Título de la tarea"
             autoFocus
+          />
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="edit-task-project" className="text-xs font-semibold text-text-secondary">Proyecto</label>
+          <Input
+            id="edit-task-project"
+            list="task-project-options"
+            value={project}
+            onChange={(e) => setProject(e.target.value)}
+            placeholder="Proyecto (opcional)"
+            aria-label="Proyecto"
           />
         </div>
         <div className="space-y-2">
@@ -471,7 +495,7 @@ function Column({
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
   onEditTask: (id: string) => void;
-  onAddTask: (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string) => void;
+  onAddTask: (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string, project?: string) => void;
   onPriorityChange: (id: string, priority: Priority) => void;
   onReorder: (tasks: Task[]) => void;
 }) {
@@ -585,6 +609,9 @@ export function TaskBoard({
   const initialPointerRef = useRef({ x: 0, y: 0 });
 
   const visible = hideCompleted ? tasks.filter((t) => !t.completed) : tasks;
+  const projectOptions = Array.from(
+    new Set(tasks.map((t) => resolveProject(t)).filter((p) => p !== "General")),
+  ).sort((a, b) => a.localeCompare(b));
   const highTasks = visible.filter((t) => t.priority === "high");
   const mediumTasks = visible.filter((t) => t.priority === "medium");
   const lowTasks = visible.filter((t) => t.priority === "low");
@@ -671,6 +698,11 @@ export function TaskBoard({
 
   return (
     <>
+      <datalist id="task-project-options">
+        {projectOptions.map((p) => (
+          <option key={p} value={p} />
+        ))}
+      </datalist>
       <div className="flex items-center justify-end mb-2">
         <button
           onClick={() => setHideCompleted(!hideCompleted)}
@@ -734,8 +766,8 @@ export function TaskBoard({
           <Dialog open onOpenChange={(open) => !open && setEditingTaskId(null)}>
             <EditTaskDialog
               task={editingTask}
-              onSave={(title, priority, recurringDays, reminderAt, reminderMessage) =>
-                onEditTask(editingTask.id, title, priority, recurringDays, reminderAt, reminderMessage)
+              onSave={(title, priority, recurringDays, reminderAt, reminderMessage, project) =>
+                onEditTask(editingTask.id, title, priority, recurringDays, reminderAt, reminderMessage, project)
               }
               onClose={() => setEditingTaskId(null)}
             />

@@ -4,7 +4,19 @@ import { useHabitStore } from "@/store/habitStore";
 import { useCalendarStore } from "@/store/calendarStore";
 import { useNotifications } from "@/hooks/useNotifications";
 import type { Insight } from "@/utils/analytics/insightsEngine";
+import { Link2, Copy, Check, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { activatePersonalSync, deactivatePersonalSync, getSyncStatus, rotatePersonalSync, setSyncToken, syncTasksNow } from "@/lib/taskSync";
+import { buildAgentInstructions, buildMcpUrl } from "@/lib/agentInstructions";
+import { resolveProject } from "@/types";
 import { Toaster } from "@/components/ui/Toaster";
 import { toast } from "@/lib/toast";
 import { PlanDelDia } from "@/components/ui/PlanDelDia";
@@ -83,6 +95,16 @@ function App() {
   const { events, addEvent, updateEvent } = useCalendarStore();
 
   const [planOpen, setPlanOpen] = useState(false);
+  const [syncOpen, setSyncOpen] = useState(false);
+  const [syncKind, setSyncKind] = useState<"off" | "personal" | "manual">(() => getSyncStatus().kind);
+  const [agentKey, setAgentKey] = useState(() => getSyncStatus().readToken);
+  const [manualKeyInput, setManualKeyInput] = useState("");
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncCopied, setSyncCopied] = useState(false);
+  const [syncProjectFilter, setSyncProjectFilter] = useState("");
+  const [showSyncAdvanced, setShowSyncAdvanced] = useState(false);
+  const [showSyncManual, setShowSyncManual] = useState(false);
+  const [showAgentKey, setShowAgentKey] = useState(false);
   const [onboarded, setOnboarded] = useState(
     () => localStorage.getItem("ritmo:onboarded") === "1",
   );
@@ -142,8 +164,8 @@ function App() {
   }, [tasks, habits, completionLog]);
 
   const handleAddTask = useCallback(
-    async (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string) => {
-      await addTask(title, priority, recurringDays);
+    async (title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string, project?: string) => {
+      await addTask(title, priority, recurringDays, project);
       const store = useTaskStore.getState();
       const newTask = store.tasks[store.tasks.length - 1];
       if (newTask && reminderAt) {
@@ -172,8 +194,8 @@ function App() {
   );
 
   const handleEditTask = useCallback(
-    async (id: string, title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string) => {
-      await updateTask(id, { title, priority, recurringDays, reminderAt, reminderMessage });
+    async (id: string, title: string, priority: Priority, recurringDays?: number[], reminderAt?: Date | null, reminderMessage?: string, project?: string) => {
+      await updateTask(id, { title, priority, recurringDays, reminderAt, reminderMessage, project });
       const task = useTaskStore.getState().tasks.find((t) => t.id === id);
       if (task) {
         scheduleTaskReminder({ ...task, title, priority, recurringDays, reminderAt, reminderMessage }, notifSettings);
@@ -205,6 +227,135 @@ function App() {
     },
     [reorderTasks],
   );
+
+  const refreshSyncState = useCallback(() => {
+    const st = getSyncStatus();
+    setSyncKind(st.kind);
+    setAgentKey(st.readToken);
+    if (st.kind !== "off") setSyncProjectFilter("");
+    return st;
+  }, []);
+
+  const handleActivateSync = async () => {
+    setSyncBusy(true);
+    try {
+      const res = await activatePersonalSync(useTaskStore.getState().tasks);
+      if (res.ok) {
+        setSyncKind("personal");
+        setAgentKey(res.readToken);
+        setShowSyncManual(false);
+        if (res.pushed) {
+          toast("Conexión lista. Copiá las instrucciones y pegalas en tu agente.", "success");
+        } else {
+          toast("Conexión creada, pero faltó subir tus tareas. Revisá tu internet y volvé a copiar cuando estés online.", "info");
+        }
+      } else {
+        toast(res.error, "error");
+      }
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const handleCopyInstructions = async () => {
+    if (!agentKey) return;
+    const mcpUrl = `${window.location.origin}/api/mcp`;
+    const text = buildAgentInstructions({
+      mcpUrl,
+      agentKey,
+      project: syncProjectFilter.trim() || undefined,
+    });
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setSyncCopied(true);
+    toast("Instrucciones copiadas. Pegalas en el chat de tu agente.", "success");
+    window.setTimeout(() => setSyncCopied(false), 2500);
+  };
+
+  const handleRotateSync = async () => {
+    setSyncBusy(true);
+    try {
+      const res = await rotatePersonalSync(useTaskStore.getState().tasks);
+      if (res.ok) {
+        setAgentKey(res.readToken);
+        setSyncCopied(false);
+        toast("Claves renovadas. Las instrucciones viejas dejaron de funcionar: copiá las nuevas.", "success");
+      } else {
+        toast(res.error, "error");
+      }
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const handleDisconnectSync = async () => {
+    setSyncBusy(true);
+    try {
+      await deactivatePersonalSync();
+      setSyncKind("off");
+      setAgentKey("");
+      setManualKeyInput("");
+      setSyncCopied(false);
+      setShowSyncAdvanced(false);
+      setShowAgentKey(false);
+      toast("Conexión desactivada. Tus tareas siguen guardadas en este navegador.", "info");
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const handleSaveManualKey = async () => {
+    const key = manualKeyInput.trim();
+    setSyncToken(key);
+    if (!key) {
+      setSyncKind("off");
+      setAgentKey("");
+      toast("Conexión desactivada.", "info");
+      return;
+    }
+    setSyncBusy(true);
+    try {
+      const res = await fetch("/api/tasks-snapshot", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${key}`,
+        },
+        body: JSON.stringify({ tasks: useTaskStore.getState().tasks }),
+      });
+      if (res.ok) {
+        setSyncKind("manual");
+        setAgentKey("");
+        syncTasksNow(useTaskStore.getState().tasks);
+        toast("Conexión guardada y tareas enviadas.", "success");
+      } else {
+        setSyncToken("");
+        setSyncKind("off");
+        toast(
+          res.status === 401 || res.status === 403
+            ? "Esa clave no coincide con la del servidor."
+            : "No se pudo conectar con el servidor. Intentá más tarde.",
+          "error",
+        );
+      }
+    } catch {
+      setSyncToken("");
+      setSyncKind("off");
+      toast("Sin respuesta del servidor. Revisá tu conexión.", "error");
+    } finally {
+      setSyncBusy(false);
+    }
+  };
 
   const handleToggleTask = useCallback(
     async (id: string) => {
@@ -443,6 +594,23 @@ function App() {
                 >
                   <StyleIcon name="report" className="w-4 h-4" aria-hidden="true" />
                 </Button>
+                <Button
+                  onClick={() => {
+                    refreshSyncState();
+                    setSyncCopied(false);
+                    setSyncOpen(true);
+                  }}
+                  variant="outline"
+                  size="icon"
+                  className="self-start relative"
+                  aria-label="Conectar asistentes"
+                  title={syncKind !== "off" ? "Asistentes conectados" : "Conectar asistentes de IA"}
+                >
+                  <Link2 className="w-4 h-4" aria-hidden="true" />
+                  {syncKind !== "off" && (
+                    <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  )}
+                </Button>
                 <NotificationSettingsDialog
                   settings={notifSettings}
                   permission={notifPermission}
@@ -525,6 +693,169 @@ function App() {
           tasks={tasks}
           completionLog={completionLog}
         />
+
+        <Dialog open={syncOpen} onOpenChange={setSyncOpen}>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader className="min-w-0">
+              <DialogTitle>Conectar asistentes de IA</DialogTitle>
+              <DialogDescription className="min-w-0 break-words">
+                Que tu agente de IA (OpenCode, Claude Code, Cursor u otro) pueda ver tus tareas pendientes y decirte qué te falta hacer. Solo puede leer: nunca modifica tus tareas.
+              </DialogDescription>
+            </DialogHeader>
+
+            {syncKind === "personal" && agentKey ? (
+              <div className="space-y-4 min-w-0 w-full">
+                <div className="flex items-center gap-2 rounded-lg bg-accent/10 px-3 py-2 text-sm font-medium text-text-primary">
+                  <span className="w-2 h-2 rounded-full bg-accent shrink-0" aria-hidden="true" />
+                  Conexión activa · tus cambios se comparten automáticamente
+                </div>
+
+                <ol className="list-decimal list-inside space-y-1 text-xs text-text-secondary">
+                  <li>Tocá el botón de abajo para copiar las instrucciones.</li>
+                  <li>Abrí tu agente de IA y pegalas en el chat como cualquier mensaje.</li>
+                  <li>Esperá a que te confirme que ya está conectado y preguntale por tus pendientes.</li>
+                </ol>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="sync-project-filter" className="text-xs font-medium text-text-secondary">
+                    ¿Solo para un proyecto? (opcional)
+                  </label>
+                  <Input
+                    id="sync-project-filter"
+                    list="sync-project-options"
+                    value={syncProjectFilter}
+                    onChange={(e) => setSyncProjectFilter(e.target.value)}
+                    placeholder="Todos los proyectos (por defecto)"
+                    maxLength={80}
+                  />
+                  <datalist id="sync-project-options">
+                    {Array.from(new Set(tasks.map((t) => resolveProject(t)))).sort().map((name) => (
+                      <option key={name} value={name} />
+                    ))}
+                  </datalist>
+                </div>
+
+                <Button
+                  variant="default"
+                  className="w-full min-w-0 h-auto min-h-11 py-2.5 whitespace-normal text-center leading-snug"
+                  size="lg"
+                  onClick={() => void handleCopyInstructions()}
+                  data-testid="copy-agent-instructions"
+                >
+                  {syncCopied ? <Check className="w-4 h-4 mr-2" aria-hidden="true" /> : <Copy className="w-4 h-4 mr-2" aria-hidden="true" />}
+                  {syncCopied ? "¡Copiado! Pegalo en tu agente" : "Copiar instrucciones para mi agente"}
+                </Button>
+
+                <p className="text-[11px] text-text-muted break-all">
+                  Dirección de conexión: {buildMcpUrl(`${window.location.origin}/api/mcp`, syncProjectFilter)}
+                  {window.location.hostname === "localhost" && " (funciona para agentes en esta computadora)"}
+                </p>
+
+                <div className="border-t border-surface-border pt-3 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowSyncAdvanced((v) => !v)}
+                    className="text-xs font-medium text-text-secondary hover:text-text-primary underline-offset-2 hover:underline"
+                    aria-expanded={showSyncAdvanced}
+                  >
+                    {showSyncAdvanced ? "Ocultar opciones avanzadas" : "Opciones avanzadas"}
+                  </button>
+
+                  {showSyncAdvanced && (
+                    <div className="space-y-3 rounded-lg bg-surface-elevated p-3 text-xs text-text-secondary">
+                      <div className="space-y-1.5">
+                        <p className="font-medium text-text-primary">Renovar claves</p>
+                        <p>Si pegaste las instrucciones en un lugar público por error, renovalas: las viejas dejan de servir al instante y vas a tener que pegar las nuevas en tu agente.</p>
+                        <Button variant="outline" size="sm" disabled={syncBusy} onClick={() => void handleRotateSync()}>
+                          <RefreshCw className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+                          Regenerar claves
+                        </Button>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setShowAgentKey((v) => !v)}
+                          className="font-medium text-text-secondary hover:text-text-primary underline-offset-2 hover:underline"
+                          aria-expanded={showAgentKey}
+                        >
+                          {showAgentKey ? "Ocultar clave de lectura" : "Ver clave manual de lectura"}
+                        </button>
+                        {showAgentKey && (
+                          <p className="font-mono text-[11px] break-all select-all bg-surface-card rounded px-2 py-1.5 text-text-primary">
+                            {agentKey}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="pt-1">
+                        <Button variant="ghost" size="sm" disabled={syncBusy} onClick={() => void handleDisconnectSync()}>
+                          Desconectar y borrar acceso
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : syncKind === "manual" ? (
+              <div className="space-y-4 min-w-0 w-full">
+                <p className="text-sm text-text-secondary">
+                  Estado: conectado con una clave manual. Tus tareas se comparten automáticamente, pero las instrucciones automáticas para agentes requieren activar la conexión de un clic.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="default" disabled={syncBusy} onClick={() => void handleActivateSync()}>
+                    Pasar a conexión de un clic
+                  </Button>
+                  <Button variant="ghost" disabled={syncBusy} onClick={() => void handleDisconnectSync()}>
+                    Desconectar
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4 min-w-0 w-full">
+                <p className="text-xs text-text-secondary">
+                  No hace falta que escribas ninguna clave: la app crea tu espacio personal seguro de forma automática. Tus tareas siguen guardadas en este navegador como siempre.
+                </p>
+                <Button
+                  variant="default"
+                  size="lg"
+                  className="w-full"
+                  disabled={syncBusy}
+                  onClick={() => void handleActivateSync()}
+                  data-testid="activate-sync-button"
+                >
+                  {syncBusy ? "Activando..." : "Activar conexión"}
+                </Button>
+
+                <div className="pt-1 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowSyncManual((v) => !v)}
+                    className="text-xs text-text-muted hover:text-text-secondary underline-offset-2 hover:underline"
+                    aria-expanded={showSyncManual}
+                  >
+                    {showSyncManual ? "Ocultar conexión manual" : "Tengo una clave manual de otro servidor"}
+                  </button>
+                  {showSyncManual && (
+                    <div className="space-y-2 rounded-lg bg-surface-elevated p-3">
+                      <Input
+                        type="password"
+                        autoComplete="off"
+                        value={manualKeyInput}
+                        onChange={(e) => setManualKeyInput(e.target.value)}
+                        placeholder="Pegá tu clave manual"
+                        aria-label="Clave manual"
+                      />
+                      <Button variant="outline" size="sm" disabled={syncBusy} onClick={() => void handleSaveManualKey()}>
+                        Guardar y probar
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
 
         {/* Main Content */}
         <main className="space-y-8 sm:space-y-10">

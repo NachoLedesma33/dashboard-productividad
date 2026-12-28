@@ -13,6 +13,11 @@ class ProductivityDatabase extends Dexie {
       habits: 'id, reminderTime',
       completionLog: '++id, dateKey, taskId',
     });
+    this.version(4).stores({
+      tasks: 'id, priority, completedAt, reminderAt, project',
+      habits: 'id, reminderTime',
+      completionLog: '++id, dateKey, taskId',
+    });
   }
 }
 

@@ -10,6 +10,14 @@ export interface Task {
   recurringDays?: number[];
   reminderAt?: Date | null;
   reminderMessage?: string;
+  project?: string;
+}
+
+export function resolveProject(task: Pick<Task, 'project' | 'title'>): string {
+  const explicit = task.project?.trim();
+  if (explicit) return explicit;
+  const match = task.title.match(/^\[([^\]]+)\]/);
+  return match ? match[1].trim() || 'General' : 'General';
 }
 
 export interface Habit {
