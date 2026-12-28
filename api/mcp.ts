@@ -46,6 +46,19 @@ function toDate(value: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+function resolveTimeZone(): string {
+  const tz = (process.env.TZ || '').trim();
+  if (tz && !tz.startsWith(':')) {
+    try {
+      new Intl.DateTimeFormat('es-AR', { timeZone: tz });
+      return tz;
+    } catch {
+      // Fall back to default timezone below.
+    }
+  }
+  return 'America/Argentina/Buenos_Aires';
+}
+
 function formatDateTime(value: unknown, timeZone: string): string | null {
   const d = toDate(value);
   if (!d) return null;
@@ -333,7 +346,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   const projectParam = url.searchParams.get('project')?.trim() || headerValue(req, 'x-default-project').trim();
   const defaultProject = projectParam ? projectParam.slice(0, 80) : undefined;
-  const timeZone = process.env.TZ || 'America/Argentina/Buenos_Aires';
+  const timeZone = resolveTimeZone();
 
   let parsedBody: unknown = (req as IncomingMessage & { body?: unknown }).body;
   if (typeof parsedBody === 'string') {
