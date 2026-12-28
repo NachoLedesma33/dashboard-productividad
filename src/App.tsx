@@ -861,7 +861,7 @@ function App() {
         <main className="space-y-8 sm:space-y-10">
           {/* Row: Tasks Kanban + Habits Checklist */}
           <div
-            className="grid grid-cols-1 xl:grid-cols-[minmax(0,2.4fr)_minmax(22rem,1fr)] gap-6 sm:gap-8 animate-slide-in"
+            className="grid grid-cols-1 xl:grid-cols-[minmax(0,2.4fr)_minmax(18rem,1fr)] gap-6 sm:gap-8 animate-slide-in"
             style={{ animationDelay: "0.08s" }}
           >
             {/* Task Board */}
