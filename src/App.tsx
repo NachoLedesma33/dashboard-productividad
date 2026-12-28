@@ -861,7 +861,7 @@ function App() {
         <main className="space-y-8 sm:space-y-10">
           {/* Row: Tasks Kanban + Habits Checklist */}
           <div
-            className="grid grid-cols-1 xl:grid-cols-[minmax(0,2.4fr)_minmax(18rem,1fr)] gap-6 sm:gap-8 animate-slide-in"
+            className="grid grid-cols-1 xl:grid-cols-[minmax(0,2.4fr)_minmax(22rem,1fr)] gap-6 sm:gap-8 animate-slide-in"
             style={{ animationDelay: "0.08s" }}
           >
             {/* Task Board */}
@@ -924,7 +924,7 @@ function App() {
             </div>
 
             {/* Insights */}
-            <div className="surface-card p-5 min-w-0">
+            <div className="surface-card p-1 min-w-0">
               <Suspense fallback={<div className="flex items-center justify-center min-h-[200px]"><div className="loading-spinner" /></div>}>
                 <InsightsPanel insights={insights} habits={habits} completionLog={completionLog} />
               </Suspense>
@@ -936,7 +936,7 @@ function App() {
             className="cv-auto animate-slide-in"
             style={{ animationDelay: "0.24s" }}
           >
-            <div className="surface-card p-5">
+            <div className="surface-card p-1">
               <Suspense fallback={<div className="flex items-center justify-center min-h-[200px]"><div className="loading-spinner" /></div>}>
                 <ProductivityChart
                   completionLog={completionLog}
