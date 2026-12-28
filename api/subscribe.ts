@@ -1,4 +1,4 @@
-import { rateLimit, saveSubscription, type Handler, type PushSubscriptionLike } from './_lib';
+import { rateLimit, saveSubscription, type Handler, type PushSubscriptionLike } from './_lib.js';
 
 export default (async function subscribe(req, res) {
   if (req.method !== 'POST') {

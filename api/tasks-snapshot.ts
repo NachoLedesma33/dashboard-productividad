@@ -1,8 +1,8 @@
 import { timingSafeEqual } from 'node:crypto';
 import { kv } from '@vercel/kv';
-import { rateLimit, type Handler, type VercelReq } from './_lib';
-import { authenticatePersonalToken, personalSnapshotKey } from './_syncKeys';
-import type { Task } from '../src/types';
+import { rateLimit, type Handler, type VercelReq } from './_lib.js';
+import { authenticatePersonalToken, personalSnapshotKey } from './_syncKeys.js';
+import type { Task } from '../src/types/index.js';
 
 interface SnapshotPayload {
   updatedAt: string | null;

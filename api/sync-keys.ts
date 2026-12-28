@@ -1,9 +1,9 @@
-import { rateLimit, type Handler, type VercelReq } from './_lib';
+import { rateLimit, type Handler, type VercelReq } from './_lib.js';
 import {
   createPersonalSpace,
   revokePersonalSpace,
   rotatePersonalSpace,
-} from './_syncKeys';
+} from './_syncKeys.js';
 
 function headerValue(req: VercelReq, name: string): string {
   const headers = req.headers ?? {};

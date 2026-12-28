@@ -4,8 +4,8 @@ import { kv } from '@vercel/kv';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
-import { resolveProject, type Priority, type Task } from '../src/types';
-import { authenticatePersonalToken, personalSnapshotKey } from './_syncKeys';
+import { resolveProject, type Priority, type Task } from '../src/types/index.js';
+import { authenticatePersonalToken, personalSnapshotKey } from './_syncKeys.js';
 
 interface Snapshot {
   updatedAt: string | null;

@@ -1,5 +1,5 @@
 import { kv } from '@vercel/kv';
-import { getQstashClient, rateLimit, type Handler } from './_lib';
+import { getQstashClient, rateLimit, type Handler } from './_lib.js';
 
 export default (async function cancel(req, res) {
   if (req.method !== 'POST') {

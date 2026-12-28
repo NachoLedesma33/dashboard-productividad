@@ -5,7 +5,7 @@ import {
   rateLimit,
   getSubscription,
   type Handler,
-} from './_lib';
+} from './_lib.js';
 
 function makeId(): string {
   try {

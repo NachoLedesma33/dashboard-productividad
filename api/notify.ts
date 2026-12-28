@@ -1,4 +1,4 @@
-import { getReceiver, readRawBody, getSubscription, getAppUrl, sendPush, type Handler } from './_lib';
+import { getReceiver, readRawBody, getSubscription, getAppUrl, sendPush, type Handler } from './_lib.js';
 import { kv } from '@vercel/kv';
 
 export default (async function notify(req, res) {
